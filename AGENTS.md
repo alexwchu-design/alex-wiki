@@ -12,4 +12,4 @@ Copy [starter-kit/my-wiki](starter-kit/my-wiki/AGENTS.md) to a new private folde
 - Keep it general. The guide describes one wiki in one folder. Leave out details of any one person’s setup.
 - Show the owner the full diff before you push. Work on a branch.
 - The practice prompt appears in `starter-kit/Start-My-Wiki.txt` and both versions of the article. The new agent prompt also appears in `README.md`. Change every copy together.
-- After changing `starter-kit/`, run `python3 -B starter-kit/tools/test_wiki.py` and rebuild `Alex-Wiki-Starter.zip` from that folder.
+- After changing `starter-kit/`, review any new files and add only public examples and tools to Git. Run `python3 -B tools/build_starter.py` to pack the tracked starter files, then `python3 -B starter-kit/tools/test_wiki.py` to verify the ZIP and prompts.

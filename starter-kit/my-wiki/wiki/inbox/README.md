@@ -1,11 +1,7 @@
 # Inbox
 
-Agents leave a note here when I am not there to approve a change. Name it `YYYY-MM-DD-agent-topic.md` and include:
+Use this folder only for **unapproved suggestions**. A note here cannot change a decision, task or project status. If you cannot write here, return your suggestion in chat.
 
-- **Page to change:**
-- **What it says now:**
-- **Suggested change:**
-- **Evidence and its date:**
-- **Confirmed, proposed or unknown:**
+Name a note `YYYY-MM-DD-agent-topic.md`. Include the owning page, task or decision ID if known, current wording, proposed change, evidence date and source. Keep private details out. Reuse an existing note for the same issue when you have permission to edit it.
 
-Describe the change as a suggestion, not a command. I approve or decline notes in the weekly review.
+Tell me when you leave a suggestion. Review the inbox during the weekly review. Group notes by the same decision or task. After approval, the responsible editor checks the source and updates the owning page. Ask before removing any notes. No automatic reviewer is installed.

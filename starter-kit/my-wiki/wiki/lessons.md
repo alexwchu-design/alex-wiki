@@ -4,4 +4,4 @@ Mistakes agents made and the rule that prevents the next one. Newest first. Ever
 
 | Date | What went wrong | Rule from now on | Applies to |
 | --- | --- | --- | --- |
-| *2026-01-05* | *Example: "on the agenda" was reported as approved* | *Say approved only when a vote or written yes is on file* | *All agents* |
+|  |  |  |  |

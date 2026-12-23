@@ -15,6 +15,7 @@ import wiki
 KIT = Path(__file__).resolve().parent.parent
 AFTER = KIT / "02-after"
 BEFORE = KIT / "01-before"
+PEOPLE = KIT / "03-six-months"
 
 
 def run(*args):
@@ -225,7 +226,7 @@ class WikiTests(unittest.TestCase):
     def test_alias_list(self):
         pages = {"wiki/sam.md": "---\naliases:\n  - Sammy\n  - S. Rivera\n---\n# Sam\nHello"}
         self.assertTrue(wiki.search(pages, "sammy"))
-        self.assertTrue(wiki.search({"wiki/sam.md": "---\ntitle: Sam\nowner: Zanzibar\n---"}, "zanzibar"))
+        self.assertFalse(wiki.search({"wiki/sam.md": "---\ntitle: Sam\nowner: Zanzibar\n---"}, "zanzibar"))
 
     def test_health(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -316,6 +317,283 @@ class WikiTests(unittest.TestCase):
                 if p.is_file() and p.name != ".DS_Store" and "__pycache__" not in p.parts}
         self.assertEqual(sorted(packed), sorted(kept))
         self.assertEqual([n for n in kept if packed[n] != kept[n]], [], "Rebuild the ZIP")
+
+    def test_workshop_questions_route_before_full_text(self):
+        for snapshot, day in ((BEFORE, "April 18"), (AFTER, "April 25")):
+            for question, path, facts in [
+                    ("Which date should go on the invitation?", "wiki/decisions.md", [day]),
+                    ("Did the committee approve printing?", "wiki/concepts/postcard-workshop.md",
+                     ["March 12", "approval is still unknown"]),
+                    ("Who owes what next, and by when?", "wiki/work-todos/2026-03.md",
+                     ["Sam Rivera", "March 10", "CARD-02"])]:
+                hit, = run("search", snapshot, question, "--limit", 1)[1]
+                self.assertTrue(hit["routed"])
+                self.assertEqual(hit["path"], path)
+                for fact in facts:
+                    self.assertIn(fact, hit["text"])
+        q = "  did the COMMITTEE  approve printing "
+        self.assertTrue(wiki.find(self.files, q)[0]["routed"])
+        self.assertFalse(any(h.get("routed") for h in wiki.find(self.files, q, scope="raw")))
+
+    def test_routes_require_one_allowed_destination(self):
+        index = "wiki/index.md"
+        pages = {"wiki/garden.md": "# Garden\nFirst.\n## Budget\nSecond.",
+                 "wiki/other.md": "Other.", "raw/note.md": "Original.",
+                 "wiki/inbox/note.md": "Suggestion."}
+        query, day = "Where is it?", "2026-03-05"
+        for link in ("https://example.org/", "../raw/note.md", "inbox/note.md",
+                     "sources/note.md", "index.md", "../../secret.md", "garden.md#unknown"):
+            pages[index] = f"- [{query}]({link})"
+            self.assertIsNone(wiki.route(pages, query, day), link)
+        pages[index] = f"- [{query}](garden.md#budget)\n- [{query}](other.md)"
+        self.assertIsNone(wiki.route(pages, query, day))
+        pages[index] = f"- [{query}](garden.md#budget)\n~~~\n- [{query}](other.md)\n~~~"
+        self.assertEqual(wiki.route(pages, query, day)["text"], "Second.")
+        self.assertIsNone(wiki.route(pages, query + " For tomorrow?", day))
+
+    def test_start_here_routes_and_month_rollover(self):
+        files = wiki.read_wiki(KIT / "my-wiki")
+        files["wiki/about-me.md"] = "# Me\nIntro\n## Who I am\nA volunteer."
+        self.assertEqual(wiki.find(files, "Who am I?")[0]["text"], "A volunteer.")
+        self.assertEqual(wiki.find(files, "Who may edit the wiki?")[0]["path"], "AGENTS.md")
+        query = "Who owes what, and by when?"
+        files["wiki/work-todos/2026-12.md"] = "Old list."
+        hit = wiki.route(files, query, "2027-01-01")
+        self.assertEqual(hit["path"], "wiki/work-todos/2027-01.md")
+        self.assertNotIn("Old list", hit["text"])
+        files[hit["path"]] = "New list."
+        self.assertEqual(wiki.route(files, query, "2027-01-01")["text"], "New list.")
+
+    def test_priorities_use_effective_date(self):
+        today = wiki.date.today().isoformat()
+        files = wiki.read_wiki(KIT / "my-wiki")
+        for value, label in (("", "undated"), ("later", "invalid date"), ("1999-04-05", "past"),
+                             ("2999-04-05", "future"), (today, "today")):
+            files["wiki/now.md"] = (f"---\nfor_date: {value}\nupdated: {today}\n---\n"
+                                    "# Now\nIntro.\n## Top five\nBuy stamps.")
+            row = wiki.find(files, "What matters today?")[0]
+            self.assertTrue(row["priority_status"].startswith(label))
+            self.assertEqual("Buy stamps" in row["text"], label == "today")
+            if value and value != today:
+                self.assertIn("Check priority date", str(wiki.health(files, KIT / "my-wiki")))
+
+    def test_unapproved_inbox_is_review_only(self):
+        note = "wiki/inbox/2026-03-06-budget.md"
+        pages = {"wiki/concepts/garden.md": "# Garden\n## Resume here\nSeed budget is pending.",
+                 note: "# Draft\n## Resume here\nSeed budget was approved."}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make(tmp, pages)
+            for scope in ("pages", "all", "notes", "raw"):
+                rows = run("search", root, "seed budget approved", "--scope", scope)[1]
+                self.assertFalse(any(r["path"] == note for r in rows))
+            self.assertIn("pending", run("search", root, "seed budget approved")[1][0]["text"])
+            hit, = run("search", root, "approved", "--scope", "inbox")[1]
+            self.assertTrue(hit["unapproved"])
+            self.assertEqual(hit["path"], note)
+            self.assertEqual([r["text"] for r in run("resume", root)[1]], ["Seed budget is pending."])
+            self.assertIn("Note in the inbox", str(run("health", root)[1]))
+            self.make(tmp, {}, [self.row(source=note)])
+            with self.assertRaisesRegex(ValueError, "Unapproved inbox"):
+                wiki.decisions(wiki.read_wiki(root), root)
+
+    def test_ids_never_fall_back_to_other_tasks(self):
+        for q in ("What is the deadline for CARD-99?", "printing card-99", "event date D-99",
+                  "CARD-02 and CARD-99", "deadline for NORTH-CARD-02"):
+            self.assertEqual(run("search", AFTER, q)[1], [], q)
+        for q in ("card-02", "What is the deadline for CARD-02?"):
+            self.assertIn("CARD-02", run("search", AFTER, q)[1][0]["text"])
+        pages = {"wiki/tasks.md": "CARD 02, CARD-020, CARD-02-OLD and NORTH-CARD-02."}
+        self.assertFalse(wiki.find(pages, "CARD-02"))
+        self.assertFalse(wiki.about([self.row(text="D 99")], "D-99"))
+
+    def test_limit_applies_across_sources(self):
+        for q in ("workshop", "When is the workshop?", "D-02", "Which date should go on the invitation?"):
+            for limit in (1, 2, 5):
+                hits = run("search", AFTER, q, "--limit", limit)[1]
+                self.assertTrue(0 < len(hits) <= limit)
+        self.assertEqual(run("search", AFTER, "workshop", "--limit", 1)[1][0]["path"], wiki.LEDGER)
+
+    def test_metadata_is_never_a_section(self):
+        page = ("---\nowner: Zanzibar\naliases: [postcards]\nsummary: Printmaking\n"
+                "review_on: 2026-01-01\n---\n# Workshop\nOrder stamps.")
+        pages = {"wiki/workshop.md": page}
+        for q in ("zanzibar", "review_on", "aliases"):
+            self.assertEqual(wiki.search(pages, q), [])
+        for q in ("postcards", "Printmaking", "stamps"):
+            hit, = wiki.search(pages, q)
+            self.assertEqual(hit["line"], 7)
+            self.assertNotIn("owner", hit["text"])
+        self.assertEqual(wiki.fields("---\ntitle: a fragment"), {})
+        self.assertFalse(wiki.find(wiki.read_wiki(KIT / "my-wiki"), "garden"))
+
+    def test_invalid_interval_cannot_silence_a_decision(self):
+        for end in ("2026-03-01", "2026-03-02"):
+            rows = wiki.decisions(self.files)
+            rows[1]["invalid_at"] = end
+            bad = dict(self.files, **{wiki.LEDGER: json.dumps(rows)})
+            for operation in (wiki.check, wiki.health, lambda f: wiki.recall(f, "2026-03-07", "2026-03-07")):
+                with self.assertRaisesRegex(ValueError, "invalid_at.*valid_at.*D-02"):
+                    operation(bad)
+            with redirect_stderr(StringIO()) as err:
+                hits = wiki.find(bad, "workshop")
+            self.assertNotIn(wiki.LEDGER, [hit["path"] for hit in hits])
+            self.assertIn("invalid_at", err.getvalue())
+
+    def test_reasons_and_readable_history(self):
+        hit = run("search", AFTER, "transcription error")[1][0]
+        self.assertEqual(hit["path"], wiki.LEDGER)
+        self.assertIn("Program chair", hit["text"])
+        self.assertEqual(run("recall", AFTER, "--about", "transcription")[1][0]["id"], "D-02")
+        for cutoff, expected, absent in (("2026-03-04", "April 18", "April 25"),
+                                         ("2026-03-06", "April 25", "April 18")):
+            output = StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(wiki.main(["recall", str(AFTER), "--as-of", "2026-03-04",
+                                            "--known", cutoff, "--markdown"]), 0)
+            rendered = output.getvalue()
+            self.assertIn(expected, rendered)
+            self.assertNotIn(absent, rendered)
+            self.assertIn("[Source](../raw/", rendered)
+            if cutoff == "2026-03-06":
+                self.assertIn("transcription error", rendered)
+                self.assertIn("**Replaces** D-01", rendered)
+        row = self.row(why="A [link](bad) <tag>", source="raw/note (2).pdf")
+        view = wiki.markdown_decisions([row])
+        self.assertNotIn("[link](bad)", view)
+        self.assertNotIn("<tag>", view)
+        self.assertIn("../raw/note%20%282%29.pdf", view)
+
+    def test_inactive_decisions_stay_out_of_current_search(self):
+        rows = wiki.decisions(self.files)
+        rows[-1].update(invalid_at="2026-04-26", text="RetiredRoom")
+        self.files[wiki.LEDGER] = json.dumps(rows)
+        self.assertEqual(wiki.find(self.files, "RetiredRoom"), [])
+        self.assertEqual(wiki.recall(self.files, "2026-04-26", "2026-04-26")[0]["state"], "expired")
+
+    def test_handoffs_exclude_code_examples(self):
+        text = "# Plan\n## Resume here\nPending.\n~~~\n## Resume here\nApproved.\n~~~\n## History\nOld."
+        self.assertEqual(list(wiki.handoffs(text)), [(2, "Pending.")])
+
+    def test_changes_include_linked_files_outside_raw(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = {"wiki/home.md": "See [note](../proof/note.pdf).", "proof/note.pdf": b"A"}
+            first = self.make(Path(tmp) / "a", args, [self.row(source="proof/note.pdf")])
+            second = self.make(Path(tmp) / "b", {**args, "proof/note.pdf": b"B"},
+                               [self.row(source="proof/note.pdf")])
+            self.assertEqual(run("check", first), (0, []))
+            self.assertEqual(run("changes", first, second)[1],
+                             [{"path": "proof/note.pdf", "text": "edited"}])
+
+    def test_meeting_brief_from_a_name_alone(self):
+        self.assertEqual(run("check", PEOPLE), (0, []))
+        self.assertEqual(run("health", PEOPLE), (0, []))
+        brief = run("person", PEOPLE, "Dr. Mira Vale")[1]
+        self.assertEqual(brief, run("person", PEOPLE, "  MIRA    vale ")[1])
+        self.assertEqual([r["title"] for r in brief],
+                         ["Relationship", "Commitments", "Commitments", "Decisions", "Open questions"])
+        self.assertEqual([r["id"] for r in brief if "id" in r], ["FORUM-01", "FORUM-02", "D-17"])
+        for row, required in zip(brief, [
+                ("March 10, 2026", "co-organizer", "physician", "September 8, 2026"),
+                ("outline", "Owner Me", "Done on 2026-03-16"),
+                ("two panelists", "Owner Dr. Mira Vale", "2026-09-18", "Open"),
+                ("June 4, 2026", "live Q&A", "follow-up questions"),
+                ("captioning", "acknowledged", "unknown", "September 10, 2026")]):
+            for fact in required:
+                self.assertIn(fact, row["text"])
+            self.assertIn("/raw/", row["text"])
+            self.assertTrue((PEOPLE / row["path"]).is_file())
+        self.assertNotIn("2026-09-12", str(brief))
+        self.assertNotIn("Jonah", str(brief))
+        self.assertNotIn("book drive", str(brief))
+        self.assertNotIn("test-your-agent", str(brief))
+
+    def test_person_requires_one_exact_identity(self):
+        for name, problem in (("Dr. Vale", "More than one"), ("Vale", "No exact"),
+                              ("Mira V", "No exact"), ("", "No exact")):
+            err, out = StringIO(), StringIO()
+            with redirect_stderr(err), redirect_stdout(out), self.assertRaises(SystemExit) as exc:
+                wiki.main(["person", str(PEOPLE), name])
+            self.assertEqual(exc.exception.code, 2)
+            self.assertIn(problem, err.getvalue())
+            self.assertEqual(out.getvalue(), "")
+        rows = run("person", PEOPLE, "Jonah Vale")[1]
+        self.assertIn("book drive", rows[0]["text"])
+        self.assertEqual(sum(r["text"].startswith("Unknown") for r in rows), 3)
+
+    def test_person_never_joins_inbox_or_example_rows(self):
+        pages = wiki.read_wiki(PEOPLE)
+        pages["wiki/inbox/draft.md"] = "# Mira Vale\n| FORUM-02 | Wrong | Me | Now | Done | Note |"
+        pages["wiki/sources/idea.md"] = "# Mira Vale\nApproved."
+        pages["wiki/work-todos/2026-09.md"] += (
+            "\n~~~\n| FORUM-02 | Draft | Me | Now | Done | Note |\n~~~\n"
+            "| FORUM-020 | Wrong | Me | Now | Done | Note |\n")
+        pages["wiki/people/mira-vale.md"] += "\n## History\nFormer chair.\n"
+        rows = wiki.person(pages, "Mira Vale", today="2026-09-10")
+        self.assertIn("Open", rows[2]["text"])
+        self.assertNotRegex(str(rows), "Wrong|Approved|Draft|Former chair")
+
+    def test_person_resolves_rollover_by_id_and_preserves_closures(self):
+        pages = wiki.read_wiki(PEOPLE)
+        who = "wiki/people/mira-vale.md"
+        pages[who] = pages[who].replace("2026-09.md", "2026-03.md")
+        pages["wiki/work-todos/2026-10.md"] = (
+            "| FORUM-01 | Outline | Me | October | Open | Old copy |\n"
+            "| FORUM-02 | Names | Mira | October | Done | Confirmation |\n")
+        def tasks(today):
+            return {r["id"]: r["text"] for r in wiki.person(pages, "Mira Vale", today=today)
+                    if r["title"] == "Commitments"}
+        sept = tasks("2026-09-10")
+        self.assertIn("Done on", sept["FORUM-01"])
+        self.assertIn("2026-09-18", sept["FORUM-02"])
+        oct_tasks = tasks("2026-10-02")
+        self.assertIn("closure", oct_tasks["FORUM-01"])
+        self.assertIn("Status unknown", oct_tasks["FORUM-01"])
+        self.assertIn("Done", oct_tasks["FORUM-02"])
+
+    def test_person_flags_missing_or_unapproved_evidence(self):
+        pages = wiki.read_wiki(PEOPLE)
+        pages["wiki/inbox/suggestion.md"] = "Approved."
+        month = "wiki/work-todos/2026-09.md"
+        pages[month] = pages[month].replace("../../raw/2026-09-08-correction.md",
+                                            "../inbox/suggestion.md")
+        del pages["raw/2026-06-04-format.md"]
+        del pages["raw/2026-09-10-reply.md"]
+        brief = wiki.person(pages, "Mira Vale", today="2026-09-10")
+        for row in brief[2:]:
+            self.assertIn("unknown", row["text"].lower())
+        self.assertNotIn("Approved.", str(brief))
+
+    def test_missing_or_duplicate_records_stay_unknown(self):
+        pages = wiki.read_wiki(PEOPLE)
+        pages["wiki/work-todos/2026-09.md"] *= 2
+        del pages["wiki/decisions.md"]
+        pages["wiki/people/mira-vale.md"] = pages["wiki/people/mira-vale.md"].replace(
+            "FORUM-01", "FORUM-77")
+        rows = wiki.person(pages, "Mira Vale", today="2026-09-10")
+        for row in rows[1:4]:
+            self.assertIn("unknown", row["text"].lower())
+
+    def test_person_follows_confirmed_ledger_correction(self):
+        self.files["wiki/people/chair.md"] = (
+            "---\ntitle: Committee chair\naliases:\n  - Board chair\n  - Event chair\n---\n"
+            "# Chair\n## Decisions\n[D-01](../decisions.json)")
+        for cutoff, uid, expected in (("2026-03-04", "D-01", "April 18"),
+                                       ("2026-03-06", "D-02", "April 25")):
+            rows = wiki.person(self.files, "Event chair", today=cutoff)
+            choice, = [row for row in rows if row["title"] == "Decisions"]
+            self.assertEqual(choice["id"], uid)
+            self.assertIn(expected, choice["text"])
+        self.assertIn("transcription error", choice["text"])
+
+    def test_person_does_not_follow_unrelated_links(self):
+        pages = wiki.read_wiki(PEOPLE)
+        contact = "wiki/people/mira-vale.md"
+        pages[contact] = pages[contact].replace("../decisions.md", "../inbox/claim.md").replace(
+            "../work-todos/", "https://example.invalid/")
+        pages["wiki/inbox/claim.md"] = "## D-17\nApproved."
+        rows = wiki.person(pages, "Mira Vale")
+        self.assertTrue(all("Unknown" in r["text"] for r in rows[1:4]))
+        self.assertNotIn("Approved", str(rows))
 
     def test_bad_scope(self):
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as err:

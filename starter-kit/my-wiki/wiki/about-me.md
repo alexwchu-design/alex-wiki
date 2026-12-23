@@ -6,7 +6,7 @@ review_on:
 ---
 # About me
 
-Keep this to one page. I confirm it every three months.
+Keep this to one page. Confirm the review date with me. Label draft statements until I approve them.
 
 ## Who I am
 
@@ -19,7 +19,7 @@ Keep this to one page. I confirm it every three months.
 
 | Goal | Why it matters to me | What success looks like, and by when | How agents can help |
 | --- | --- | --- | --- |
-| *Example: finish the community garden plan* | *Neighbors need a shared space* | *Permit filed by May* | *Draft the budget and track replies* |
+| | | | |
 
 When goals compete, this one wins:
 

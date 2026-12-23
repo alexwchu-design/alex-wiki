@@ -18,6 +18,8 @@
     "valid_at": "2026-03-02",
     "recorded_at": "2026-03-06",
     "source": "raw/2026-03-06-correction.md",
-    "supersedes": "D-01"
+    "supersedes": "D-01",
+    "decided_by": "Program chair",
+    "why": "The March 2 notes contained a transcription error. The agreed date did not change."
   }
 ]

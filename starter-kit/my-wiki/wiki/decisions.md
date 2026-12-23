@@ -1,12 +1,16 @@
 # Decisions
 
-Record a decision only if someone could ask about it in six months. The reason matters as much as the choice. Newest first.
+Record decisions that affect future work. Keep the newest entry first. Give the reason and distinguish what someone decided from what you inferred.
 
-When a decision changes, add a new entry that names the one it replaces. Keep the old entry.
+If you use `wiki/decisions.json` for dated lookups, keep those decisions in that ledger. You can preview the readable entries with `recall --markdown`. Review the output before updating this page and preserve any notes outside the generated entries.
 
-## Template
+Give each decision its own heading with its stable ID. Link the ID from each relevant person or project page. When a decision changes, add a new entry that names the one it replaces. Keep the old entry and point readers to the replacement.
 
-**D-000 · Short title**
+*Copy the following entry for each new decision. Remove the example when you save the first one.*
+
+## D-000
+
+**Short title**
 
 - **Decision:**
 - **Decided by, and when:** write "unknown" if you only know when you heard about it
