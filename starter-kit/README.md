@@ -1,10 +1,26 @@
-# Build your own external brain
+# Alex Wiki starter kit
 
-Start with one project, two dated notes and three questions. This exercise uses a fictional community workshop. You can do it with a text editor or an AI assistant that reads files. Nothing runs automatically.
+One folder that tells any AI agent who you are, how you work and where you left off.
 
-Prefer to explore the code first? The [Python tools](tools/README.md) search the notes, show the “Resume here” section, look up dated decisions, check links and compare snapshots. You can skip Python entirely for the three steps below.
+## Set up your own
 
-## 1. Build a wiki from two notes
+1. Copy `my-wiki` to a private place on your computer. Rename it if you like.
+2. Open that folder in an agent that can edit files. Paste [the interview prompt](prompts/1-interview-me.txt). The first three questions are enough to start, and you can finish another day.
+3. Open a new chat and paste [the new agent prompt](prompts/2-new-agent.txt). Check its summary of you, then ask it the [ten test questions](test-your-agent.md).
+
+After that, paste [the end of session prompt](prompts/3-end-of-session.txt) when a chat produced something worth keeping, and [the weekly review prompt](prompts/4-weekly-review.txt) once a week.
+
+**If an agent cannot open folders,** attach `AGENTS.md` and the start-here, about-me, now and preferences pages. Add a project, person or decision page when your question needs it.
+
+**Which file do agents read on their own?** Codex reads `AGENTS.md` and Claude Code reads `CLAUDE.md`, which points to it, when you open the folder in that tool. With any other agent, paste the prompt.
+
+## Practice with a fictional project
+
+This exercise is optional. It builds a small separate folder that you can throw away afterward. It uses a community workshop, two dated notes and three questions. You can do it with a text editor or an AI assistant that reads files. Nothing runs automatically.
+
+The [Python tools](tools/README.md) can search the notes, show the “Resume here” section and look up dated decisions. You can skip Python entirely.
+
+### 1. Build a wiki from two notes
 
 Open [Start-My-Wiki.txt](Start-My-Wiki.txt) and paste the whole prompt into a new chat. The prompt applies [Andrej Karpathy’s LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) to one project. The agent should ask you about it before creating anything.
 
@@ -14,19 +30,19 @@ Provide only the [March 2 meeting notes](01-before/raw/2026-03-02-chair.md) and 
 
 Read the result. You should be able to start at the index, open the project and trace the date back to the original note. The example in [01-before](01-before/wiki/index.md) shows one way to organize the answer.
 
-## 2. Add a correction
+### 2. Add a correction
 
 Give the same agent [the March 6 correction](02-after/raw/2026-03-06-correction.md) and this prompt.
 
 > Add this note to the wiki. Keep the earlier sources intact. Update only the facts the correction changes. Show what changed, what stayed open and how the previous entry relates to the new one. Check the links and record your changes in the log.
 
-## 3. Try a fresh chat
+### 3. Try a fresh chat
 
 Give a different session access only to the resulting wiki folder, including its raw notes and AGENTS.md. You can also use [02-after](02-after/wiki/index.md) directly. Keep this guide and the earlier snapshot out of that session.
 
 > Read AGENTS.md and follow the index. What workshop date should I use now? What date would I have seen on March 4? Was the workshop rescheduled? Has anyone approved printing? Who owes what next, and by when? Cite the original notes.
 
-## Answer key
+### Answer key
 
 | Question | What the records support |
 | --- | --- |
@@ -36,4 +52,4 @@ Give a different session access only to the resulting wiki folder, including its
 | Was printing approved? | Approval remains unknown. A reply put the request on the March 12 agenda. |
 | What commitment survived the correction? | Sam Rivera still owes the materials list by March 10. The same task ID appears in both snapshots. |
 
-For your own project, pick a new private location outside this public repository. Use only material appropriate for your assistant. Add one source at a time and check its effect on older answers. A [sample review plan](02-after/wiki/Automations/review.md) shows how you could later group changes for review.
+When you are done, add your real projects to `my-wiki`, one page each in `wiki/concepts/`. Add one source at a time and check its effect on older answers. A [sample review plan](02-after/wiki/Automations/review.md) shows how you could later group changes for review.

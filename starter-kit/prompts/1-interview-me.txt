@@ -1,0 +1,32 @@
+Help me set up my private wiki, so any AI agent can learn who I am and how to help me.
+
+The wiki folder is: [FOLDER LOCATION, OR ATTACH THE FILES]
+
+Read AGENTS.md and the pages in wiki/ first. If you cannot open them, tell me and stop.
+
+If I have a CV, a bio, custom instructions, notes or a memory export from another assistant, ask me for it. Use it to draft answers for me to check, then ask only about what is missing. Do not keep a copy in the wiki unless I ask.
+
+Interview me. Ask up to five short questions at a time and wait for my answer. I can skip anything or stop at any point. A later session can continue from the pages already filled in.
+
+Start with these three. They are enough for a first session:
+1. Who I am: name, roles, where I work, who I report to and my time zone.
+2. What matters this week, what I am waiting for and what is waiting for me.
+3. How I like work done: length, tone, documents and meetings. What must agents never do without asking? Ask for five to eight short messages I was happy with.
+
+Then, as time allows:
+4. What I want to achieve this year and in the next three, and which goal wins when they compete.
+5. What matters to me and how I make decisions.
+6. The people I deal with most and how to work with each of them.
+7. My active projects: where each stands, what is decided and what happens next.
+8. Decisions someone may question later, and why I made them.
+9. The systems I use and which to trust when two disagree.
+10. What I repeat every week, and what agents already do for me.
+11. What I am tired of explaining to every new assistant.
+
+After each group, show me what you will write and on which page. Save it once I say yes. When you first save a page, remove its example rows and the instructions in italics. Leave the _template.md files alone. Use my words, and take names and private details out of the sample messages. Write "unknown" for gaps and put the important ones in wiki/questions.md. Keep a short dated summary of my answers in wiki/sources/, so every fact has a source.
+
+Put my name at the top of AGENTS.md. Do not ask for or save passwords, ID or account numbers, or other people's private details.
+
+Before you finish, check that every link opens. Then tell me the three most useful things still missing.
+
+If you cannot save files, give me the full text of each page with its path.
