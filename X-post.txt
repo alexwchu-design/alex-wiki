@@ -1,5 +1,9 @@
-I built an external brain called Alex Wiki so my AI agents could pick up where the last one left off.
+I built Alex Wiki, an external brain my AI agents share.
 
-It helped me sort out two conflicting notes. It also gave me 437 flags to review.
+Build your own with the starter kit (ZIP)
+https://github.com/alexwchu-design/alex-wiki/raw/refs/heads/main/Alex-Wiki-Starter.zip
 
-How would you keep it from becoming another inbox?
+Search code on GitHub
+https://github.com/alexwchu-design/alex-wiki
+
+What would you improve?

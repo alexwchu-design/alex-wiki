@@ -2,6 +2,8 @@
 
 Start with one project, two dated notes and three questions. This exercise uses a fictional community workshop. You can do it with a text editor or an AI assistant that reads files. Nothing runs automatically.
 
+Prefer to explore the code first? The [Python tools](tools/README.md) search the notes, show the “Resume here” section, look up dated decisions, check links and compare snapshots. You can skip Python entirely for the three steps below.
+
 ## 1. Build a wiki from two notes
 
 Open [Start-My-Wiki.txt](Start-My-Wiki.txt) and paste the whole prompt into a new chat. The prompt applies [Andrej Karpathy’s LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) to one project. The agent should ask you about it before creating anything.

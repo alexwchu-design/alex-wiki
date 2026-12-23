@@ -1,0 +1,12 @@
+[
+  {
+    "id": "D-01",
+    "subject": "Community postcard workshop",
+    "key": "event date",
+    "state": "confirmed",
+    "text": "Workshop date is April 18, 2026.",
+    "valid_at": "2026-03-02",
+    "recorded_at": "2026-03-02",
+    "source": "raw/2026-03-02-chair.md"
+  }
+]

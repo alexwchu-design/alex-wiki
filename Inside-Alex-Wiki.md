@@ -21,6 +21,8 @@ We saved the correction with a link to the evidence and kept the earlier entry. 
 
 That’s the part I like. I can switch agents and keep the work I did to get the answer right.
 
+If you’d like to build your own external brain, I put the [setup prompt, examples and search code on GitHub](https://github.com/alexwchu-design/alex-wiki). You can also [download the starter kit directly (ZIP)](https://github.com/alexwchu-design/alex-wiki/raw/refs/heads/main/Alex-Wiki-Starter.zip).
+
 ## How the agents find things
 
 I tell each agent to read a short “Start here” page. It maps common questions to 10 topic guides covering everything from hospital operations to career development and fitness. I keep personal topics out of work answers.
@@ -52,9 +54,11 @@ Every two hours during the day, a scheduled job checks email and agent updates a
 
 Say I send a proposal to a committee and get a reply saying, “We’ll put it on next month’s agenda.” I can stop chasing a response. **I still need a decision.** Those are two different updates in the Wiki.
 
-## Build your first Wiki with one prompt
+## Build your own external brain
 
-I’d start with a project you know well and two nonconfidential notes. A request and the reply putting it on the agenda are enough. You already know whether anyone approved it, so you’ll catch the AI if it gets that wrong.
+I’d start with two notes from a project you know well. A request and the reply putting it on the agenda are enough. You already know whether anyone approved it, so you’ll catch the AI if it gets that wrong.
+
+To try this without sharing any personal information, [download the starter kit](https://github.com/alexwchu-design/alex-wiki/raw/refs/heads/main/Alex-Wiki-Starter.zip), unzip it and open `README.md`. I included two fictional workshop notes, a correction and an answer key. You can use the prompt below or copy it from `Start-My-Wiki.txt`.
 
 Paste this into an AI agent that can work with files. You can let the agent build the folders.
 
@@ -66,13 +70,15 @@ Paste this into an AI agent that can work with files. You can let the agent buil
 >
 > Start the project page with “Resume here.” Show what we decided, what’s still a proposal and what happens next. Link to a page for each person involved, a decision log and a task list. Give each task a stable ID. Include the owner and due date when known. Cite each fact and mark gaps as unknown.
 >
+> For date lookups, also save the decisions as a JSON array in wiki/decisions.json. Give each entry a unique id, subject, key, text, state (confirmed, proposed or disputed), source (a Markdown path relative to the project folder), valid_at (effective date) and recorded_at (date learned). Use YYYY-MM-DD. Leave undated items in the written log until verified. For a confirmed correction, keep the same subject and key, and set supersedes to the earlier ID.
+>
 > Write AGENTS.md so the next agent knows to read the index first, update existing pages when new notes arrive, link corrections to earlier decisions and record changes in wiki/log.md. Flag contradictions and check for broken links.
 >
 > Reopen the files and answer my three questions using only the wiki. Show me the evidence. If you can’t save files, give me a ZIP or the full contents of each file with its path.
 
 Now give it a correction. Open a fresh chat with access to the folder and ask, “Read AGENTS.md. What changed, what did we believe before, and what’s still open? Show me the sources.”
 
-If you’d like to try this before using your own notes, my [starter kit](https://github.com/alexwchu-design/alex-wiki) includes a fictional workshop, a corrected date and an answer key.
+I’ve also included a portable version of my [local search and decision history tools](https://github.com/alexwchu-design/alex-wiki/tree/main/starter-kit/tools). If you use Python, try running `python3 tools/wiki.py search 02-after "printing" --scope raw` from the unzipped folder. You’ll find a request for approval and a reply putting it on the agenda. Would your agent tell you the committee approved it?
 
 Once that works, I’d automate one daily review of changed notes. Start by asking the agent to suggest edits with evidence. When you’re comfortable giving it write access, assign one agent to the task list and have it reopen the file to verify each edit.
 
