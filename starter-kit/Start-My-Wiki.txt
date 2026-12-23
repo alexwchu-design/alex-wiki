@@ -1,0 +1,11 @@
+Build me a personal Markdown wiki using Andrej Karpathy’s LLM Wiki (https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f). If you can’t open the guide, follow the instructions below.
+
+First, ask me in one message which project to start with, what three questions I want answered, which two notes to use, what to leave out and where to save the wiki. Wait for my reply.
+
+Then build the wiki in a new private folder. Use only the notes I approve. If I need to remove anything, ask me for a clean copy first. Keep those originals unchanged in raw/. Write a dated summary of each in wiki/sources/ and link it to the original. Create wiki/index.md with my three questions as links to the pages that answer them.
+
+Start the project page with “Resume here.” Show what we decided, what’s still a proposal and what happens next. Link to a page for each person involved, a decision log and a task list. Give each task a stable ID. Include the owner and due date when known. Cite each fact and mark gaps as unknown.
+
+Write AGENTS.md so the next agent knows to read the index first, update existing pages when new notes arrive, link corrections to earlier decisions and record changes in wiki/log.md. Flag contradictions and check for broken links.
+
+Reopen the files and answer my three questions using only the wiki. Show me the evidence. If you can’t save files, give me a ZIP or the full contents of each file with its path.

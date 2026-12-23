@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<title>Inside Alex Wiki, the external brain I share with my AI agents</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fcfbf7;--ink:#192f30;--accent:#08665a;--line:#cbdbd3;--mute:#496663;--soft:#ecf3ed;--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.63 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{width:min(1110px,90%);margin:0 auto}
+header{border-bottom:1px solid var(--line)}
+header .wrap,.actions,.brand{display:flex;align-items:center;gap:10px}
+header .wrap{justify-content:space-between;padding:19px 0;flex-wrap:wrap}
+.brand{font-weight:650;font-size:15px;letter-spacing:-.02em}
+.brand svg{height:27px;width:27px;color:var(--accent)}
+.brand span{font-weight:400;color:var(--mute);padding-left:10px;border-left:1px solid var(--line)}
+.actions{flex-wrap:wrap}
+button{background:none;border:1px solid #a5bdb5;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;color:var(--accent);font:600 14px var(--sans);min-height:41px;padding:10px 15px;white-space:nowrap}
+button:hover,button:focus-visible{background:#dcebe3}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.primary:hover,.primary:focus-visible{background:#044b42}
+button:focus-visible,a:focus-visible{outline:3px solid #bc7a22;outline-offset:3px}
+main{display:grid;grid-template-columns:minmax(0,2.26fr) minmax(270px,1fr);gap:clamp(43px,6vw,86px);align-items:start;padding:56px 0 80px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;text-wrap:balance}
+h1{font-size:clamp(42px,4.1vw,59px);line-height:1.09;letter-spacing:-.04em;margin:15px 0 32px}
+h2{font-size:clamp(29px,3.15vw,38px);line-height:1.17;letter-spacing:-.03em;margin:46px 0 19px;padding-top:28px;border-top:1px solid var(--line)}
+.kicker{text-transform:uppercase;font-weight:650;font-size:12px;line-height:1.35;color:var(--accent);letter-spacing:.12em}
+.kicker span{color:var(--mute);text-transform:none;letter-spacing:0;font-weight:450;font-size:13px;margin-left:10px}
+p{margin:0 0 1.03em}
+#article>p:first-child{font-size:1.13em;letter-spacing:-.017em;line-height:1.54}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+ul{padding-left:1.18em;margin:18px 0 24px}
+li{margin:.62em 0;padding-left:.15em}
+li::marker{color:var(--accent)}
+code{font: .89em ui-monospace,Menlo,Consolas,monospace;color:var(--accent)}
+blockquote{margin:20px 0 26px;padding:21px 25px;background:var(--soft);border-left:3px solid var(--accent);font-size:.99em}
+blockquote p:last-child,aside p:last-child{margin:0}
+a{overflow-wrap:anywhere}
+aside{position:sticky;top:26px;padding:24px;background:var(--soft);border-top:3px solid var(--accent);border-radius:2px 2px 10px 10px}
+#post{font-size:16px;line-height:1.54;margin:20px 0 23px}
+#post p{margin-bottom:.95em}
+#feedback:empty{display:none}
+#feedback{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);max-width:92%;width:max-content;z-index:2;background:var(--ink);color:#fff;border-radius:7px;padding:10px 17px;font-size:14px;box-shadow:0 6px 20px #13252014}
+::selection{background:#c4e9d8}
+@media(max-width:900px){.wrap{width:min(89%,690px)}main{grid-template-columns:1fr;gap:28px;padding-top:33px}aside{position:static}h1{font-size:clamp(36px,6.9vw,51px)}}
+@media(max-width:580px){body{font-size:17px}.brand{font-size:14px}.actions{width:100%}.actions button{flex:auto}header .wrap{gap:14px;padding:14px 0}button{font-size:13px;padding:10px 12px}main{padding-top:29px}blockquote{padding:17px}h1{margin-bottom:22px}}
+@media print{body{background:white;color:#111;font-size:11pt}main{display:block;padding:8px 0}.wrap{width:100%}header,aside,#feedback,.kicker{display:none}h1{font-size:28pt}h2{font-size:19pt;break-after:avoid;margin:15pt 0 8pt;padding-top:8pt}li,blockquote{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9l11 7m9-10-9 10m0 0 8 10M6 24l11-8"/><g fill="var(--paper)"><circle cx="6" cy="9" r="3"/><circle cx="26" cy="6" r="3"/><circle cx="6" cy="24" r="3"/><circle cx="25" cy="26" r="3"/></g><circle cx="17" cy="16" r="4" fill="currentColor"/></svg>Alex Wiki<span>X article draft</span></div>
+<div class="actions"><button data-copy="title"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg>Copy title</button><button data-copy="setup"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg>Copy setup prompt</button><button class="primary" data-copy="article"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg>Copy article body</button></div>
+</div></header>
+<main class="wrap">
+<article>
+<div class="kicker">Article <span>6 min read</span></div>
+<h1 id="title">Inside Alex Wiki, the external brain I share with my AI agents</h1>
+<div id="article"><p>I agreed to co-present a workshop. Two of my notes listed different conferences for it.</p>
+<p>The newer note was wrong.</p>
+<p>A search for “workshop” in my local index turned up 92 matches across 37 files. The organizer’s confirmation and my reply accepting the invitation settled it.</p>
+<p><strong>Six months from now, if I ask a different AI agent to update my CV, will I have to figure this out again?</strong></p>
+<p>I’m a hospitalist and a physician executive. I switch between clinical work, hospital operations, teaching and research. I want to ask “Where did we leave this?” without having to remember which AI I was working with three weeks ago.</p>
+<p>I started with <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">Andrej Karpathy’s LLM Wiki</a>. The idea I borrowed was to have the agent update a set of linked pages as it learns something useful. The next agent can start with what we’ve already figured out.</p>
+<p>I call my version <strong>Alex Wiki</strong>. It’s a folder of Markdown files that I can read and edit myself. I keep the working copy in OneDrive. A nightly job updates a Google Drive copy for reference.</p>
+<p>We saved the correction with a link to the evidence and kept the earlier entry. Then I asked the Wiki “Which conference is the workshop at?” using two different dates.</p>
+<ul>
+<li><strong>As of the day before the correction</strong>, it flagged the conflicting names and told me to check the invitation before adding the workshop to my CV.</li>
+<li><strong>Today</strong>, it gives me the right conference, links to the evidence and reminds me what I still need to do to prepare.</li>
+</ul>
+<p>That’s the part I like. I can switch agents and keep the work I did to get the answer right.</p>
+<h2>How the agents find things</h2>
+<p>I tell each agent to read a short “Start here” page. It maps common questions to 10 topic guides covering everything from hospital operations to career development and fitness. I keep personal topics out of work answers.</p>
+<p>“Who owes me a reply?” takes the agent to my list of outstanding requests and then to the latest conversation. “Where did we leave this project?” takes it to the project’s <strong>Resume here</strong> section and the current task list.</p>
+<p>A small Python tool matches names, acronyms and task IDs to the relevant records. It pulls together confirmed decisions, open work and changes that need review. For broader searches, I use a local SQLite full-text index. The index can lag, so the agent checks for newer evidence in the original files.</p>
+<p>One detail I’m particular about is keeping <strong>last edited</strong> and <strong>last verified</strong> separate. Fixing a typo today shouldn’t make a six-month-old fact look current.</p>
+<h2>What gets written where</h2>
+<ul>
+<li>I file <strong>dated notes</strong> in <code>sources/</code> with what changed and a link to the original email, meeting record or document.</li>
+<li>Most <strong>projects</strong> live in <code>concepts/</code>. A script refreshes “Resume here” on 22 pages, pulling in relevant decisions, task IDs and next steps.</li>
+<li>I keep <strong>one page per person</strong> in <code>people/</code> with dated, sourced facts. I link it to roles and organizations in <code>entities/</code>. Someone can change jobs without becoming a new person in my Wiki.</li>
+<li>My <strong>working preferences</strong>, recurring procedures and decisions that need my input live in <code>context/</code>.</li>
+<li><strong>Tasks</strong> live on one open monthly page in <code>work-todos/</code>. Each keeps its ID when it rolls into the next month.</li>
+<li>I document <strong>automations</strong> in a registry and the <code>Automations/</code> folder. Each job has instructions, a schedule, an owner, inputs and outputs. When I retire one, I keep the reason and what replaced it.</li>
+</ul>
+<p>I also keep a <strong>decision log</strong> in a small JSON file for major decisions and facts I’ll need again. Each entry has an ID, a source, a status such as proposed or confirmed, an effective date and the date I recorded it. A correction points to the entry it replaces.</p>
+<p>Why two dates? If I learn on Friday that a decision took effect on Monday, “What was in effect on Wednesday?” and “What did I know on Wednesday?” have different answers.</p>
+<h2>How I keep it current</h2>
+<p>Codex is the primary writer for my task list. Muse checks for new information, flags corrections and prepares my daily briefs. They share a handoff folder with rules about who can edit what. I approve anything that gets sent.</p>
+<p>Every two hours during the day, a scheduled job checks email and agent updates against existing tasks. After meetings, another pass checks what was proposed, what was decided and who agreed to do something. The Wiki flags possible changes for review.</p>
+<p>Say I send a proposal to a committee and get a reply saying, “We’ll put it on next month’s agenda.” I can stop chasing a response. <strong>I still need a decision.</strong> Those are two different updates in the Wiki.</p>
+<h2>Build your first Wiki with one prompt</h2>
+<p>I’d start with a project you know well and two nonconfidential notes. A request and the reply putting it on the agenda are enough. You already know whether anyone approved it, so you’ll catch the AI if it gets that wrong.</p>
+<p>Paste this into an AI agent that can work with files. You can let the agent build the folders.</p>
+<blockquote id="setup">
+<p>Build me a personal Markdown wiki using <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">Andrej Karpathy’s LLM Wiki</a>. If you can’t open the guide, follow the instructions below.</p>
+<p>First, ask me in one message which project to start with, what three questions I want answered, which two notes to use, what to leave out and where to save the wiki. Wait for my reply.</p>
+<p>Then build the wiki in a new private folder. Use only the notes I approve. If I need to remove anything, ask me for a clean copy first. Keep those originals unchanged in raw/. Write a dated summary of each in wiki/sources/ and link it to the original. Create wiki/index.md with my three questions as links to the pages that answer them.</p>
+<p>Start the project page with “Resume here.” Show what we decided, what’s still a proposal and what happens next. Link to a page for each person involved, a decision log and a task list. Give each task a stable ID. Include the owner and due date when known. Cite each fact and mark gaps as unknown.</p>
+<p>Write AGENTS.md so the next agent knows to read the index first, update existing pages when new notes arrive, link corrections to earlier decisions and record changes in wiki/log.md. Flag contradictions and check for broken links.</p>
+<p>Reopen the files and answer my three questions using only the wiki. Show me the evidence. If you can’t save files, give me a ZIP or the full contents of each file with its path.</p>
+</blockquote>
+<p>Now give it a correction. Open a fresh chat with access to the folder and ask, “Read AGENTS.md. What changed, what did we believe before, and what’s still open? Show me the sources.”</p>
+<p>If you’d like to try this before using your own notes, my <a href="https://github.com/alexwchu-design/alex-wiki">starter kit</a> includes a fictional workshop, a corrected date and an answer key.</p>
+<p>Once that works, I’d automate one daily review of changed notes. Start by asking the agent to suggest edits with evidence. When you’re comfortable giving it write access, assign one agent to the task list and have it reopen the file to verify each edit.</p>
+<h2>What would you change?</h2>
+<p>I counted <strong>437 flags from 51 files</strong> in my review queue. One decision can generate several flags. I’m trying to keep my external brain from giving me another inbox.</p>
+<ul>
+<li>If you could show me only five of those flags tomorrow morning, how would you pick them?</li>
+<li>Which facts would you let an agent update on its own? Which would you always review?</li>
+<li>How do you test whether a new agent will catch a decision that was later reversed?</li>
+</ul>
+<p>If you’ve built something similar, I’d love to see a rule or prompt that’s worked for you. An anonymized example would be helpful.</p>
+</div>
+</article>
+<aside aria-label="Companion post">
+<div class="kicker">X post <span>236 characters</span></div>
+<div id="post"><p>I built an external brain called Alex Wiki so my AI agents could pick up where the last one left off.</p>
+<p>It helped me sort out two conflicting notes. It also gave me 437 flags to review.</p>
+<p>How would you keep it from becoming another inbox?</p>
+</div>
+<button data-copy="post"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg>Copy post</button>
+</aside>
+</main>
+<div id="feedback" role="status" aria-live="polite"></div>
+<script>
+const feedback=document.getElementById('feedback')
+let timer
+function say(msg){clearTimeout(timer);feedback.textContent=msg;timer=setTimeout(()=>feedback.textContent='',3200)}
+function plainText(target){
+  if(target.id==='title')return target.textContent.trim()
+  const draft=target.cloneNode(true)
+  draft.querySelectorAll('a').forEach(a=>{if(a.textContent!==a.href && a.textContent+'/'!==a.href)a.append(' ('+a.href+')')})
+  return [...draft.children].map(el=>{
+    if(el.tagName==='UL')return [...el.children].map(li=>'• '+li.textContent.trim()).join('\n')
+    if(el.tagName==='BLOCKQUOTE')return [...el.children].map(p=>p.textContent.trim()).join('\n\n')
+    return el.textContent.trim()
+  }).join('\n\n')
+}
+async function copySection(id){
+  const part=document.getElementById(id)
+  const text=plainText(part)
+  const rich=id==='article'
+  const done=({article:'Article body copied',title:'Title copied',setup:'Setup prompt copied',post:'Post copied'})[id]
+  try{
+    if(rich && window.ClipboardItem && navigator.clipboard?.write){
+      const item=new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([part.innerHTML],{type:'text/html'})})
+      await navigator.clipboard.write([item])
+    }else{await navigator.clipboard.writeText(text)}
+    say(done)
+  }catch(err){
+    const selection=getSelection(),range=document.createRange()
+    range.selectNodeContents(part);selection.removeAllRanges();selection.addRange(range)
+    let copied=false
+    try{copied=document.execCommand('copy')}catch(e){}
+    if(copied){selection.removeAllRanges();say(done)}
+    else say('Text selected. Use your device’s Copy command.')
+  }
+}
+document.querySelectorAll('button[data-copy]').forEach(b=>b.addEventListener('click',()=>copySection(b.dataset.copy)))
+</script>
+</body>
+</html>

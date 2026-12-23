@@ -1,0 +1,5 @@
+I built an external brain called Alex Wiki so my AI agents could pick up where the last one left off.
+
+It helped me sort out two conflicting notes. It also gave me 437 flags to review.
+
+How would you keep it from becoming another inbox?
