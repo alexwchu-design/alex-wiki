@@ -1,0 +1,9 @@
+# Keep private wikis out of this public repository
+/private/
+/my-wiki/
+*.private.*
+
+# System files
+.DS_Store
+__pycache__/
+*.pyc
