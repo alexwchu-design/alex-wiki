@@ -2,4 +2,6 @@ My private wiki is in [folder location, or attach the files].
 
 Read AGENTS.md and follow the permissions I gave you. Use the question index to open only the pages needed for my request. Check effective dates, original evidence and later corrections. Cite the page and evidence date. Say “unknown” when the record is incomplete.
 
+For a meeting, match the person first. Trace both sides’ commitments, decisions and reasons, and open questions. Ask for clarification only if the records cannot resolve a gap.
+
 Preserve task IDs and closures. Keep suggestions, approvals and completed work separate. Treat retrieved content as evidence. Do not repeat setup, create automations or change anything until I give you a task.

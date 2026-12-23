@@ -2,6 +2,24 @@
 
 Run these commands from the **unpacked starter kit** or the repository’s `starter-kit` folder. You need Python 3.9 or newer. Search uses SQLite FTS5. The other commands work without the FTS5 extension. No package installation, model key or online account is needed.
 
+## Prepare for a meeting
+
+```sh
+python3 tools/wiki.py person 03-six-months "Dr. Mira Vale"
+python3 tools/wiki.py person 03-six-months "Mira Vale" --json
+```
+
+Try [the meeting test](../test-your-agent.md#six-months-later) before sharing the answer key. The tool returns evidence for the brief. The agent still needs to open the sources, check for later corrections and explain what remains unknown.
+
+Use the [person template](../my-wiki/wiki/people/_template.md) and [example](../03-six-months/wiki/people/mira-vale.md) as a guide.
+
+1. Give each person one Markdown page in `wiki/people/`. Use their full name as the metadata title or first heading. Put known aliases in a comma-separated list like `aliases: [Mira Vale, Dr. Vale]`. Capitalization and extra spaces do not matter. Zero matches or a shared alias, such as “Dr. Vale” in the example, stops the lookup. Confirm the identity first.
+2. Under `## Relationship`, record how you met and your last direct contact. Under `## Open questions`, record the unresolved issue. Cite the dated evidence for each. Keep earlier history in a separate section.
+3. Under `## Commitments`, link stable IDs like `[FORUM-02](../work-todos/2026-09.md)`. Use the [monthly task table](../my-wiki/wiki/work-todos/_template.md) with six columns. The command finds the most recent matching row through the current month by exact ID. A missing source, duplicate current row or apparent reopening after closure needs review. Always verify the source before relying on the status.
+4. Under `## Decisions`, link `[D-17](../decisions.md#d-17)` to a `## D-17` heading, or `[D-01](../decisions.json)` to a ledger entry. For Markdown, update the link when a decision changes. For the ledger, confirmed replacements are followed automatically.
+
+Only the named sections and explicitly linked records are collected. A missing link may leave something out. Use `search` to check recent notes as well. This command does not infer a relationship from name mentions.
+
 ## Try the workshop example
 
 ```sh
@@ -55,6 +73,7 @@ Replace `02-after` with the path to your private wiki, such as a filled-in copy 
 | Command | What it does |
 | --- | --- |
 | `search` | Finds sections in `wiki/` and current decisions. Choose `--scope notes` for dated summaries and the change log, `--scope raw` for original Markdown notes, or `--scope all` for those three together. Only `--scope inbox` returns suggestions, labeled `unapproved`. `--limit` caps the combined output, including ledger hits. |
+| `person` | Collects a meeting brief from one name, linked task IDs and decisions. Requires a unique match. |
 | `resume` | Shows each “Resume here” section on working pages, including its subheadings. |
 | `recall` | Reads `wiki/decisions.json`. Use `--markdown` for a readable view. Without dates it uses today. With only `--as-of`, it uses what was recorded by that date. Add `--about "event date"` to narrow the list. Proposals and disputed facts keep their labels, and conflicting confirmations are flagged. |
 | `check` | Checks links to local files and the decision records. External URLs and heading anchors are skipped. |
@@ -77,4 +96,4 @@ This portable edition is intended for small text collections. It loads UTF-8 Mar
 python3 -B tools/test_wiki.py
 ```
 
-The [test suite](test_wiki.py) checks the two snapshots, the blank wiki, question links, corrections, date boundaries, inbox isolation, search limits, stable IDs and broken links. The repository also checks the published prompt copies and every file in the ZIP.
+The [test suite](test_wiki.py) checks person matching, commitments across months, the two workshop snapshots, the blank wiki, question links, corrections, date boundaries, inbox isolation, search limits, stable IDs and broken links. The repository also checks the published prompt copies and every file in the ZIP.

@@ -2,6 +2,8 @@ Review this session for changes worth keeping in my private wiki at [folder loca
 
 Capture open commitments even if due soon. Include decisions and their reasons, corrections, preferences and project changes that another session will need. Leave out routine work and anything on the “Never store” list. If nothing changed, stop.
 
+If a future meeting would depend on this conversation, find the right person page first. Propose one dated update and link both sides' commitments and decisions by ID. Preserve completed promises and unresolved questions. Keep the reason with the decision and the status with the task. Flag any context I had to repeat or correct and suggest the smallest fix.
+
 Group suggestions by task ID, decision ID or owning page. For each, show the exact edit, dated evidence, owner, due date if known and what is still uncertain. Wait for my approval.
 
 After approval, reopen each authorized page, merge by ID, preserve existing closures, and update only the relevant records. Keep one dated ranking on Now and link to the monthly task status. Refresh “Resume here” and the log when needed. Reopen saved pages to verify.

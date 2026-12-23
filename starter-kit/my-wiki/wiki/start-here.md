@@ -13,7 +13,8 @@ Find the closest question and open its page first. Check the evidence before ans
 | How do I like things done? | [Preferences](preferences.md) | My latest message |
 | What did we decide, and why? | [Decisions](decisions.md) | The source linked in the entry |
 | Where did we leave this project? | "Resume here" on its page in [concepts](concepts/) | Newest note in [sources](sources/) |
-| Who is this person? | Their page in [people](people/) | The dated note on the page |
+| Who is this person? | Match the full name or an alias in [people](people/) | How we met and the latest dated contact |
+| Where did we leave things with someone? | Their [person page](people/) | Follow task IDs across months and decision IDs to the reasons. Check what remains open |
 | What is this organization, team or tool? | Its page in [entities](entities/) | Its official site or record |
 | Who owes what, and by when? | This month's page in [work-todos](work-todos/) | The original message |
 | What does this word or acronym mean? | [Glossary](glossary.md) | |

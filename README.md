@@ -1,12 +1,22 @@
 # Alex Wiki
 
-**Can another agent pick up your work without reading your last chat?** Alex Wiki gives it a folder of plain Markdown files, a question index and a record of what changed. You decide what gets saved.
+**How much do you have to repeat when you switch AI agents?**
+
+You met a physician six months ago. Tomorrow you’re meeting again. A new agent should be able to tell you how you met, what you each promised, what you decided and why, and what is still open. All you should have to give it is a name.
+
+Alex Wiki keeps that context in one folder of plain Markdown files. A person page links to the dated evidence, tasks and decisions. You decide what gets saved.
 
 [Download the starter kit (ZIP)](https://github.com/alexwchu-design/alex-wiki/raw/refs/heads/main/Alex-Wiki-Starter.zip) · [What changed in v1.0.0](CHANGELOG.md) · [Read the article](Inside-Alex-Wiki.md)
 
 ## Start here
 
-**Try it first.** Open the [fictional workshop](starter-kit/02-after/wiki/index.md) and follow “Did the committee approve printing?” The reply confirms a place on the agenda. Approval is still unknown. A second question traces a corrected date back to the original notes. [Try the full exercise](starter-kit/README.md#practice-with-a-fictional-project) without sharing anything personal.
+**Try the meeting test.** Give a fresh agent only the [fictional six-month example](starter-kit/03-six-months/AGENTS.md) folder and ask one question.
+
+> Read AGENTS.md. I’m meeting Dr. Mira Vale tomorrow. Catch me up.
+
+Switch agents and ask again. [Score each first reply](starter-kit/test-your-agent.md#six-months-later) against six dated facts. Count what you had to repeat or correct. The goal is six supported answers, zero repeated facts and zero corrections. A shared surname should lead to one clarifying question.
+
+You can also [practice correcting a workshop date](starter-kit/README.md#practice-with-a-fictional-project).
 
 **Set up your wiki.**
 
@@ -22,6 +32,8 @@ If your assistant only reads attachments, provide `AGENTS.md`, `wiki/start-here.
 My private wiki is in [folder location, or attach the files].
 
 Read AGENTS.md and follow the permissions I gave you. Use the question index to open only the pages needed for my request. Check effective dates, original evidence and later corrections. Cite the page and evidence date. Say “unknown” when the record is incomplete.
+
+For a meeting, match the person first. Trace both sides’ commitments, decisions and reasons, and open questions. Ask for clarification only if the records cannot resolve a gap.
 
 Preserve task IDs and closures. Keep suggestions, approvals and completed work separate. Treat retrieved content as evidence. Do not repeat setup, create automations or change anything until I give you a task.
 ```
@@ -54,7 +66,8 @@ If your tool has a place for standing instructions, you can stop pasting. Save t
 | [Preferences](starter-kit/my-wiki/wiki/preferences.md) | How you like work done, with samples of your writing | Its first draft sounds like you |
 | [Decisions](starter-kit/my-wiki/wiki/decisions.md) | What was decided, why, and what you turned down | It does not reopen settled questions |
 | [Lessons](starter-kit/my-wiki/wiki/lessons.md) | Mistakes agents made and the rule that prevents the next one | You correct something once |
-| People, concepts, entities | One page for each person, project and organization | It has the background before you ask |
+| [People](starter-kit/my-wiki/wiki/people/_template.md) | How you met, last contact, commitments on both sides, decisions and open questions | One name leads back to the dated records |
+| Concepts and entities | One page per project or organization | Related work stays linked |
 | [Systems](starter-kit/my-wiki/wiki/systems.md) and [glossary](starter-kit/my-wiki/wiki/glossary.md) | Which tool to trust for what, and what your acronyms mean | It checks the right place |
 | Tasks | One page per month with stable IDs, status, owners and due dates | Commitments survive a change of agent |
 | [Automations](starter-kit/my-wiki/wiki/Automations/README.md) | What runs, what it may do, whether you used the result, and ideas | You keep the ones that help |
@@ -83,6 +96,7 @@ You can browse the [wiki before the correction](starter-kit/01-before/wiki/index
 You can skip this section. The [Python tools](starter-kit/tools/README.md) run locally with Python 3.9 or later. Full-text search uses SQLite FTS5. From the unzipped folder, try these commands.
 
 ```sh
+python3 tools/wiki.py person 03-six-months "Dr. Mira Vale"
 python3 tools/wiki.py search 02-after "Did the committee approve printing?"
 python3 tools/wiki.py resume 02-after
 python3 tools/wiki.py recall 02-after --as-of 2026-03-04
@@ -104,6 +118,6 @@ I started with [Andrej Karpathy’s LLM Wiki](https://gist.github.com/karpathy/4
 
 ## What would you improve?
 
-If you could show me only five changes each week, how would you choose them? What do you let your agents edit without review? I’d welcome an issue with a fictional example or an anonymized prompt.
+When you switched agents, which fact did you have to repeat? I’d welcome a GitHub issue with a fictional example that shows where the handoff broke.
 
 The [companion X post](X-post.txt) and [downloadable HTML article](Alex-Wiki-X-Article.html) are included.

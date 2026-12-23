@@ -1,12 +1,18 @@
 # Alex Wiki starter kit
 
-**v1.0.0** · For a fictional trial, skip to [Practice](#practice-with-a-fictional-project). For your own wiki, start with the blank folder below. Keep the prompts and tools in this kit.
+**v1.0.0** · [Set up your own wiki](#set-up-your-own) or [practice with a fictional workshop](#practice-with-a-fictional-project).
+
+## Try a meeting six months later
+
+Give an agent only the folder `03-six-months` and ask “Read AGENTS.md. I’m meeting Dr. Mira Vale tomorrow. Catch me up.” Switch to a different agent and try again with no chat history. Use the [six checks and scorecard](test-your-agent.md#six-months-later) outside both sessions. Count the facts you had to repeat or correct.
+
+In your own wiki, start at a [person page](my-wiki/wiki/people/_template.md). After a conversation, add what changed and link the IDs for promises on both sides and any decisions. The monthly task page holds the current status. The decision page holds the reason. Leave the unresolved question visible until you have evidence that settles it.
 
 ## Set up your own
 
 1. Copy only `my-wiki` to a new private folder outside the starter kit and public repository. Rename it if you like.
 2. Open that folder in an agent that can edit files. Paste [the interview prompt](prompts/1-interview-me.txt). The first three questions are enough to start, and you can finish another day.
-3. Open a new chat and paste [the new agent prompt](prompts/2-new-agent.txt). Ask it one question with an answer you can verify. For a first introduction, ask it to summarize who you are, how you work and what matters today with evidence dates. Use the [ten test questions](test-your-agent.md) before granting more access.
+3. Open a new chat and paste [the new agent prompt](prompts/2-new-agent.txt). Ask it one question with an answer you can verify. For a first introduction, ask it to summarize who you are, how you work and what matters today with evidence dates. Try the [meeting test and ten additional checks](test-your-agent.md) before granting more access.
 
 After that, paste [the end of session prompt](prompts/3-end-of-session.txt) when a chat produced something worth keeping, and [the weekly review prompt](prompts/4-weekly-review.txt) once a week.
 

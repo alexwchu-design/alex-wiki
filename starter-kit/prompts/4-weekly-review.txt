@@ -1,5 +1,7 @@
 Review my private wiki at [folder location, or attach the files]. Read AGENTS.md first. Make no changes until I approve.
 
+Start with any context I had to repeat or correct. Pick one person I have not met in months. With only their name, can a fresh agent find how we met, both sides' commitments, the reasons for decisions and unresolved issues? Test against dated evidence. If the record is thin, identify the missing source or link. Do not invent a score for an agent you did not test.
+
 Check the inbox, overdue reviews, repeated corrections, missing decision reasons and conflicts between Now, tasks and project pages. Resolve apparent conflicts against original evidence and later corrections before escalating. Treat inbox notes as unapproved suggestions.
 
 Group related findings by task ID, decision ID or owning page. Show at most five groups, ranked by consequence, urgency and cost of delay. Within a group, give the current record, proposed change, dated evidence and any uncertainty. Include privacy issues without repeating sensitive content. Skip unchanged routine items. Say how many groups remain.

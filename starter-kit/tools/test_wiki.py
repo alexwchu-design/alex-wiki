@@ -15,6 +15,7 @@ import wiki
 KIT = Path(__file__).resolve().parent.parent
 AFTER = KIT / "02-after"
 BEFORE = KIT / "01-before"
+PEOPLE = KIT / "03-six-months"
 
 
 def run(*args):
@@ -482,6 +483,117 @@ class WikiTests(unittest.TestCase):
             self.assertEqual(run("check", first), (0, []))
             self.assertEqual(run("changes", first, second)[1],
                              [{"path": "proof/note.pdf", "text": "edited"}])
+
+    def test_meeting_brief_from_a_name_alone(self):
+        self.assertEqual(run("check", PEOPLE), (0, []))
+        self.assertEqual(run("health", PEOPLE), (0, []))
+        brief = run("person", PEOPLE, "Dr. Mira Vale")[1]
+        self.assertEqual(brief, run("person", PEOPLE, "  MIRA    vale ")[1])
+        self.assertEqual([r["title"] for r in brief],
+                         ["Relationship", "Commitments", "Commitments", "Decisions", "Open questions"])
+        self.assertEqual([r["id"] for r in brief if "id" in r], ["FORUM-01", "FORUM-02", "D-17"])
+        for row, required in zip(brief, [
+                ("March 10, 2026", "co-organizer", "physician", "September 8, 2026"),
+                ("outline", "Owner Me", "Done on 2026-03-16"),
+                ("two panelists", "Owner Dr. Mira Vale", "2026-09-18", "Open"),
+                ("June 4, 2026", "live Q&A", "follow-up questions"),
+                ("captioning", "acknowledged", "unknown", "September 10, 2026")]):
+            for fact in required:
+                self.assertIn(fact, row["text"])
+            self.assertIn("/raw/", row["text"])
+            self.assertTrue((PEOPLE / row["path"]).is_file())
+        self.assertNotIn("2026-09-12", str(brief))
+        self.assertNotIn("Jonah", str(brief))
+        self.assertNotIn("book drive", str(brief))
+        self.assertNotIn("test-your-agent", str(brief))
+
+    def test_person_requires_one_exact_identity(self):
+        for name, problem in (("Dr. Vale", "More than one"), ("Vale", "No exact"),
+                              ("Mira V", "No exact"), ("", "No exact")):
+            err, out = StringIO(), StringIO()
+            with redirect_stderr(err), redirect_stdout(out), self.assertRaises(SystemExit) as exc:
+                wiki.main(["person", str(PEOPLE), name])
+            self.assertEqual(exc.exception.code, 2)
+            self.assertIn(problem, err.getvalue())
+            self.assertEqual(out.getvalue(), "")
+        rows = run("person", PEOPLE, "Jonah Vale")[1]
+        self.assertIn("book drive", rows[0]["text"])
+        self.assertEqual(sum(r["text"].startswith("Unknown") for r in rows), 3)
+
+    def test_person_never_joins_inbox_or_example_rows(self):
+        pages = wiki.read_wiki(PEOPLE)
+        pages["wiki/inbox/draft.md"] = "# Mira Vale\n| FORUM-02 | Wrong | Me | Now | Done | Note |"
+        pages["wiki/sources/idea.md"] = "# Mira Vale\nApproved."
+        pages["wiki/work-todos/2026-09.md"] += (
+            "\n~~~\n| FORUM-02 | Draft | Me | Now | Done | Note |\n~~~\n"
+            "| FORUM-020 | Wrong | Me | Now | Done | Note |\n")
+        pages["wiki/people/mira-vale.md"] += "\n## History\nFormer chair.\n"
+        rows = wiki.person(pages, "Mira Vale", today="2026-09-10")
+        self.assertIn("Open", rows[2]["text"])
+        self.assertNotRegex(str(rows), "Wrong|Approved|Draft|Former chair")
+
+    def test_person_resolves_rollover_by_id_and_preserves_closures(self):
+        pages = wiki.read_wiki(PEOPLE)
+        who = "wiki/people/mira-vale.md"
+        pages[who] = pages[who].replace("2026-09.md", "2026-03.md")
+        pages["wiki/work-todos/2026-10.md"] = (
+            "| FORUM-01 | Outline | Me | October | Open | Old copy |\n"
+            "| FORUM-02 | Names | Mira | October | Done | Confirmation |\n")
+        def tasks(today):
+            return {r["id"]: r["text"] for r in wiki.person(pages, "Mira Vale", today=today)
+                    if r["title"] == "Commitments"}
+        sept = tasks("2026-09-10")
+        self.assertIn("Done on", sept["FORUM-01"])
+        self.assertIn("2026-09-18", sept["FORUM-02"])
+        oct_tasks = tasks("2026-10-02")
+        self.assertIn("closure", oct_tasks["FORUM-01"])
+        self.assertIn("Status unknown", oct_tasks["FORUM-01"])
+        self.assertIn("Done", oct_tasks["FORUM-02"])
+
+    def test_person_flags_missing_or_unapproved_evidence(self):
+        pages = wiki.read_wiki(PEOPLE)
+        pages["wiki/inbox/suggestion.md"] = "Approved."
+        month = "wiki/work-todos/2026-09.md"
+        pages[month] = pages[month].replace("../../raw/2026-09-08-correction.md",
+                                            "../inbox/suggestion.md")
+        del pages["raw/2026-06-04-format.md"]
+        del pages["raw/2026-09-10-reply.md"]
+        brief = wiki.person(pages, "Mira Vale", today="2026-09-10")
+        for row in brief[2:]:
+            self.assertIn("unknown", row["text"].lower())
+        self.assertNotIn("Approved.", str(brief))
+
+    def test_missing_or_duplicate_records_stay_unknown(self):
+        pages = wiki.read_wiki(PEOPLE)
+        pages["wiki/work-todos/2026-09.md"] *= 2
+        del pages["wiki/decisions.md"]
+        pages["wiki/people/mira-vale.md"] = pages["wiki/people/mira-vale.md"].replace(
+            "FORUM-01", "FORUM-77")
+        rows = wiki.person(pages, "Mira Vale", today="2026-09-10")
+        for row in rows[1:4]:
+            self.assertIn("unknown", row["text"].lower())
+
+    def test_person_follows_confirmed_ledger_correction(self):
+        self.files["wiki/people/chair.md"] = (
+            "---\ntitle: Committee chair\naliases:\n  - Board chair\n  - Event chair\n---\n"
+            "# Chair\n## Decisions\n[D-01](../decisions.json)")
+        for cutoff, uid, expected in (("2026-03-04", "D-01", "April 18"),
+                                       ("2026-03-06", "D-02", "April 25")):
+            rows = wiki.person(self.files, "Event chair", today=cutoff)
+            choice, = [row for row in rows if row["title"] == "Decisions"]
+            self.assertEqual(choice["id"], uid)
+            self.assertIn(expected, choice["text"])
+        self.assertIn("transcription error", choice["text"])
+
+    def test_person_does_not_follow_unrelated_links(self):
+        pages = wiki.read_wiki(PEOPLE)
+        contact = "wiki/people/mira-vale.md"
+        pages[contact] = pages[contact].replace("../decisions.md", "../inbox/claim.md").replace(
+            "../work-todos/", "https://example.invalid/")
+        pages["wiki/inbox/claim.md"] = "## D-17\nApproved."
+        rows = wiki.person(pages, "Mira Vale")
+        self.assertTrue(all("Unknown" in r["text"] for r in rows[1:4]))
+        self.assertNotIn("Approved", str(rows))
 
     def test_bad_scope(self):
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as err:

@@ -544,6 +544,147 @@ def links(path, text):
                 yield line, target
 
 
+def person_names(text):
+    """Use only an explicit title or H1 and individual aliases, never mentions."""
+    title = fields(text).get("title") or next(
+        (line[2:].strip() for line in without_code(text)[0] if line and line.startswith("# ")), "")
+    names = [title]
+    lines = text.splitlines()
+    listing = False
+    end = metadata_end(lines)
+    for line in lines[1:end - 1] if end else ():
+        if line.startswith("aliases:"):
+            listing = True
+            names.extend(line.partition(":")[2].strip().strip("[]").split(","))
+        elif listing and re.match(r"^\s*-\s+", line):
+            names.append(line.split("-", 1)[1])
+        elif line.strip():
+            listing = False
+    return {plain(n.strip().strip("\"'")) for n in names} - {""}
+
+
+def evidence_gap(files, path, text, root):
+    """An unresolved reference or inbox note cannot substantiate a commitment."""
+    for _, uri in LINK.findall(text):
+        try:
+            target, _ = local_target(path, uri)
+        except ValueError:
+            return True
+        if target and (source_kind(target) == "inbox"
+                       or not exists(files, root, target, folder=False)):
+            return True
+    return False
+
+
+def task_record(files, uid, today, root):
+    """Read the newest monthly table row for this exact ID. Keep closures visible."""
+    records = []
+    for path in sorted(files, reverse=True):
+        month = re.fullmatch(r"wiki/work-todos/(\d{4}-(?:0[1-9]|1[0-2]))\.md", path)
+        if not month or month[1] > today[:7]:
+            continue
+        for n, line in enumerate(without_code(files[path])[0], 1):
+            if not line or not line.lstrip().startswith("|"):
+                continue
+            cells = [cell.strip().strip("*`") for cell in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+            if cells and plain(cells[0]) == plain(uid):
+                records.append((path, n, cells))
+    if not records:
+        return []
+    path, line, cells = records[0]
+    closed = re.compile(r"^(done|dropped)\b", re.I)
+    if (len(cells) != 6 or not cells[4] or not cells[5]
+            or (len(records) > 1 and records[1][0] == path)):
+        text = f"{uid} · Status unknown. Check the missing fields or duplicate rows in {path}."
+    elif evidence_gap(files, path, cells[5], root):
+        text = f"{uid} · Status unknown. Check the missing or unapproved source."
+    else:
+        _, task, owner, due, state, source = cells
+        text = (f"{uid} · {task} · Owner {owner or 'unknown'} · Due {due or 'unknown'} "
+                f"· {state} · {source}")
+        for old_path, old_line, old in records[1:]:
+            if not closed.match(state) and len(old) == 6 and closed.match(old[4]):
+                text = (f"{uid} · Status unknown. A closure at {old_path}:{old_line} "
+                        "precedes an active row. Check for an explicit reopening.")
+                break
+    return [dict(path=path, line=line, title="Commitments", id=uid, text=text)]
+
+
+def decision_record(files, uid, target, today, root):
+    """Read a decision heading or follow confirmed ledger corrections."""
+    if target == LEDGER and LEDGER in files:
+        live = recall(files, today, today, root)
+        chain = {uid}
+        for row in decisions(files, root):
+            if (row.get("supersedes") in chain and row["valid_at"] <= today
+                    and row["recorded_at"] <= today):
+                chain.add(row["id"])
+        result = []
+        for row in live:
+            if row["id"] in chain:
+                status = row["state"] + (", review due" if row.get("review_due") else "")
+                text = " · ".join(filter(None, (
+                    f"{row['id']} [{status}] {row['text']}", details(row),
+                    f"Effective {row['valid_at']}, recorded {row['recorded_at']}", row["source"])))
+                result.append(dict(path=target, title="Decisions", id=row["id"], text=text))
+        return result
+    if target != "wiki/decisions.md":
+        return []
+    entries = [dict(path=target, line=n, title="Decisions", id=uid, text=f"{uid} · {body}")
+               for n, trail, body in sections(files.get(target, ""))
+               if trail and plain(trail[-1][1].split(" · ")[0]) == plain(uid) and body]
+    if len(entries) != 1 or evidence_gap(files, target, entries[0]["text"], root):
+        return []
+    return entries
+
+
+def person(files, name, root=None, today=None):
+    """Collect a person's dated context and linked records without guessing identity."""
+    today = today or date.today().isoformat()
+    matches = [p for p in sorted(files) if p.startswith("wiki/people/") and is_page(p)
+               and plain(name) in person_names(files[p])]
+    if len(matches) != 1:
+        reason = "More than one person matches" if matches else "No exact person match"
+        raise ValueError(reason + ". Check the full name or a unique alias in wiki/people/.")
+    path, = matches
+    rows, seen = [], set()
+    for line, trail, body in sections(files[path]):
+        if not body:
+            continue
+        label = trail[-1][1] if trail else "Relationship"
+        if plain(label) not in ("commitments", "decisions"):
+            if not trail or trail[-1][0] == 1:
+                label = "Relationship"
+            if plain(label) in ("relationship", "open questions"):
+                if evidence_gap(files, path, body, root):
+                    body = "Unknown. Check the missing or unapproved source."
+                rows.append(dict(path=path, line=line, title=label, text=body))
+            continue
+        for link, uri in LINK.findall(body):
+            uid = link.strip()
+            key = plain(label), uid
+            if not TASK_ID.fullmatch(uid) or key in seen:
+                continue
+            seen.add(key)
+            try:
+                target, _ = local_target(path, uri)
+            except ValueError:
+                target = None
+            records = []
+            if plain(label) == "commitments" and re.fullmatch(
+                    r"wiki/work-todos/\d{4}-\d{2}\.md", target or ""):
+                records = task_record(files, uid, today, root)
+            elif plain(label) == "decisions":
+                records = decision_record(files, uid, target, today, root)
+            rows.extend(records or [dict(path=path, line=line, title=label, id=uid,
+                                         text=f"{uid} · Unknown. Check the linked record.")])
+    found = {plain(r["title"]) for r in rows}
+    for label in ("Relationship", "Commitments", "Decisions", "Open questions"):
+        if plain(label) not in found:
+            rows.append(dict(path=path, title=label, text="Unknown. Check the person page and sources."))
+    return rows
+
+
 def check(files, root=None, skipped=()):
     issues = [dict(path=path, text="Not checked. Save it as UTF-8") for path in skipped]
     for path, text in sorted(files.items()):
@@ -623,6 +764,7 @@ def main(argv=None):
     parser.add_argument("--version", action="version", version="Alex Wiki " + VERSION)
     commands = parser.add_subparsers(dest="command", required=True)
     for name, desc in (("search", "Search Markdown sections"),
+                       ("person", "Read a person page and its linked tasks and decisions"),
                        ("resume", "Read project handoffs"),
                        ("recall", "Read dated decisions"),
                        ("check", "Check internal file links and the optional ledger"),
@@ -632,6 +774,8 @@ def main(argv=None):
         cmd.add_argument("root", type=Path, help="A single folder containing wiki/")
         output = cmd.add_mutually_exclusive_group()
         output.add_argument("--json", action="store_true", help="Return a JSON array")
+        if name == "person":
+            cmd.add_argument("name", help="Exact name or alias")
         if name == "search":
             cmd.add_argument("query")
             cmd.add_argument("--scope", choices=("pages", "notes", "raw", "all", "inbox"), default="pages")
@@ -657,6 +801,10 @@ def main(argv=None):
             if not 1 <= args.limit <= 100:
                 raise ValueError("Choose a limit from 1 to 100.")
             rows = find(files, args.query, args.scope, args.limit, args.root)
+        elif args.command == "person":
+            if any(p.startswith(("wiki/people/", "wiki/work-todos/")) for p in skipped):
+                raise ValueError("Check unreadable people or task pages before matching a person.")
+            rows = person(files, args.name, args.root)
         elif args.command == "resume":
             rows = [dict(path=p, line=n, text=body) for p, text in sorted(files.items())
                     if p.startswith("wiki/") and is_page(p) and source_kind(p) == "pages"

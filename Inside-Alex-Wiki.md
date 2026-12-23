@@ -21,6 +21,8 @@ We saved the correction with a link to the evidence and kept the earlier entry. 
 
 That’s the part I like. I can switch agents and keep the work I did to get the answer right.
 
+My measure of success is how little I have to repeat. If I’m meeting someone I first met six months ago, I want to give a new agent just a name. Can it tell me what we promised each other, what we decided and why, and what is still unresolved? The starter kit includes a fictional physician and six dated facts so you can try this with two different agents.
+
 If you’d like to build your own external brain, I put the [setup prompt, examples and search code on GitHub](https://github.com/alexwchu-design/alex-wiki). You can also [download the starter kit directly (ZIP)](https://github.com/alexwchu-design/alex-wiki/raw/refs/heads/main/Alex-Wiki-Starter.zip). It includes a blank wiki and four prompts to paste into any agent.
 
 ## How the agents find things

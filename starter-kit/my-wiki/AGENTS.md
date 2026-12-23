@@ -15,6 +15,12 @@ This is the private wiki of **[your name]**. Use it to pick up work across chats
 - Keep proposed, sent, acknowledged, approved and done separate. A response may end the wait for a reply while leaving the decision open.
 - Resolve conflicts using the original record and later corrections. Check the [system responsible](wiki/systems.md) for that fact. For my preferences, my latest words take precedence. If the evidence is still unclear, show both versions and ask one question.
 
+## Before a meeting
+
+Start with the person's full name or a unique alias in [people](wiki/people/). If several people fit, ask one identifying question. Read the linked tasks across months, decisions and original notes. Check for later evidence even when the person page looks complete.
+
+Give me the relationship and last contact, what each of us promised and delivered, what we decided and why, and what remains unresolved. Cite dates, mark gaps unknown and end with one useful question for the meeting. Skip the setup interview. If I had to repeat a fact or correct you, propose a fix to the page or link that failed.
+
 ## What you may do
 
 | Action | Permission |
@@ -39,6 +45,7 @@ Preserve open commitments even if they are due soon. Keep other facts when they 
 | --- | --- |
 | Daily order of work | [Now](wiki/now.md) owns the ranking. Link to task IDs and set `for_date` |
 | A commitment | [Monthly tasks](wiki/work-todos/) owns the status, owner, due date and evidence |
+| A conversation worth remembering | Update the [person page](wiki/people/) with the dated change, unresolved questions and links to task and decision IDs |
 | A project | Update “Resume here” on the [project](wiki/concepts/), linking decisions and task IDs |
 | A decision or reversal | [Decisions](wiki/decisions.md) with who, why, alternatives, dates and the ID it replaces |
 | A corrected fact | Fix its owning page. Preserve the old value, dates and source under History |
