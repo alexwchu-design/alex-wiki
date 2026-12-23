@@ -1,19 +1,9 @@
-Review my private wiki. Change nothing until I approve.
+Review my private wiki at [folder location, or attach the files]. Read AGENTS.md first. Make no changes until I approve.
 
-The wiki folder is: [FOLDER LOCATION, OR ATTACH THE FILES]
+Check the inbox, overdue reviews, repeated corrections, missing decision reasons and conflicts between Now, tasks and project pages. Resolve apparent conflicts against original evidence and later corrections before escalating. Treat inbox notes as unapproved suggestions.
 
-Read AGENTS.md first. Then show me at most five items, most important first. For each, give the page, what it says now, what you suggest and the evidence with its date. Look for:
+Group related findings by task ID, decision ID or owning page. Show at most five groups, ranked by consequence, urgency and cost of delay. Within a group, give the current record, proposed change, dated evidence and any uncertainty. Include privacy issues without repeating sensitive content. Skip unchanged routine items. Say how many groups remain.
 
-- two pages that state the same fact differently
-- status on the Now page or in "Resume here" that newer evidence has overtaken
-- goals, preferences or facts past their review date
-- decisions with no reason recorded
-- notes waiting in wiki/inbox/
-- a correction I keep repeating that should become a lesson
-- pages that are too long, stack old status on new, or have nothing linking to them
-- private details that should not be there
-- a task I repeat that an agent could do, or an automation whose results I no longer use
+Ask up to three questions only I can answer. Identify any inbox notes ready to retire. Ask separately before removal.
 
-Then ask me up to three questions from wiki/questions.md. List the inbox notes that are finished and ask before you delete them.
-
-After I answer, make the approved changes, add one line to the log and reopen each page to check it. Tell me how many items you left for next week.
+After approval, apply only the changes you are allowed to make. Log the material result, verify the saved pages and tell me what remains open. Leave all schedules alone.

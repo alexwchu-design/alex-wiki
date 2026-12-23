@@ -1,6 +1,8 @@
 # Decisions
 
-Record a decision only if someone could ask about it in six months. The reason matters as much as the choice. Newest first.
+Record decisions that affect future work. Keep the newest entry first. Give the reason and distinguish what someone decided from what you inferred.
+
+If you use `wiki/decisions.json` for dated lookups, keep those decisions in that ledger. You can preview the readable entries with `recall --markdown`. Review the output before updating this page and preserve any notes outside the generated entries.
 
 When a decision changes, add a new entry that names the one it replaces. Keep the old entry.
 

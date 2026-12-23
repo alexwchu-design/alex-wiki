@@ -1,11 +1,15 @@
 # Start here
 
-Find your question, open that page, then check the evidence.
+Find the closest question and open its page first. Check the evidence before answering. If no row fits, search the relevant topic. Add a question here when its answer is hard to find twice.
 
 | Question | Open first | Check with |
 | --- | --- | --- |
-| Who am I helping? | [About me](about-me.md) | Ask me if it looks old |
-| What matters today? | [Now](now.md) | My calendar and this month's tasks |
+| Who am I? | [About me](about-me.md#who-i-am) | Confirm the date and any draft labels |
+| Who am I helping? | [About me](about-me.md#who-i-am) | Ask me if it looks old |
+| What are my goals? | [Goals](about-me.md#what-i-am-working-toward) | Check which goal wins when two compete |
+| Who may edit the wiki? | [Permissions](../AGENTS.md#what-you-may-do) | My instructions for this task |
+| What matters today? | [Now](now.md#top-five) | Match `for_date` to today, then check the tasks and calendar |
+| What are my priorities today? | [Now](now.md#top-five) | Confirm the date and the latest evidence |
 | How do I like things done? | [Preferences](preferences.md) | My latest message |
 | What did we decide, and why? | [Decisions](decisions.md) | The source linked in the entry |
 | Where did we leave this project? | "Resume here" on its page in [concepts](concepts/) | Newest note in [sources](sources/) |

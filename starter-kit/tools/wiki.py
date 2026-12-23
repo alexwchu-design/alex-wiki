@@ -13,13 +13,17 @@ import re
 import sqlite3
 import sys
 import unicodedata
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 
+VERSION = "1.0.0"
+NAVIGATION = ("wiki/index.md", "wiki/start-here.md")
 LINK = re.compile(r"\[([^\]]*)\]\((<[^>]+>[^)]*|(?:[^()]|\([^()]*\))+)\)")
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 FENCE = re.compile(r"^\s*(?:(?:[-*+]|\d+[.)])\s+)?(`{3,}(?!.*`)|~{3,})")
-TASK_ID = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+|[^\W\d_]+-\d+")
+# Hyphenated codes with a digit, or all-capital codes such as TEAM-REVIEW.
+TASK_ID = re.compile(r"(?<![\w-])(?:[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+|"
+                     r"(?=[\w-]*\d)[^\W\d_][^\W_]*(?:-[^\W_]+)+)(?![\w-])")
 WORD = re.compile(r"[^\W_]+")
 LEDGER = "wiki/decisions.json"
 REQUIRED = ("id", "subject", "key", "state", "text", "source", "valid_at", "recorded_at")
@@ -35,7 +39,7 @@ def is_page(path):
     return path.lower().endswith(".md")
 
 
-def walk(root):
+def walk(root, all_files=False):
     """Yield each visible file in one wiki folder, without following symlinks."""
     root = Path(root).resolve(strict=True)
     if not (root / "wiki").is_dir() or (root / "wiki").is_symlink():
@@ -48,13 +52,13 @@ def walk(root):
         here = Path(directory)
         dirs[:] = sorted(d for d in dirs if not d.startswith(".")
                          and not (here / d).is_symlink()
-                         and (here != root or d in ("wiki", "raw")))
+                         and (all_files or here != root or d in ("wiki", "raw")))
         for name in sorted(names):
             path = here / name
             rel = path.relative_to(root).as_posix()
             if name.startswith(".") or path.is_symlink() or not path.is_file():
                 continue
-            if "/" in rel or is_page(rel):
+            if all_files or "/" in rel or is_page(rel):
                 yield rel, path
 
 
@@ -102,10 +106,21 @@ def plain(value):
     return " ".join(value.casefold().split())
 
 
+def metadata_end(lines):
+    """Count a complete opening metadata block, including the two delimiters."""
+    if lines and lines[0].strip() == "---":
+        for index in range(1, len(lines)):
+            if lines[index].strip() == "---":
+                return index + 1
+    return 0
+
+
 def without_code(text):
-    """Blank out fenced code. Also return the line of a block that never closes."""
-    lines, fence, start = [], None, None
-    for n, line in enumerate(text.splitlines(), 1):
+    """Mask metadata and fenced code while keeping original line positions."""
+    source = text.splitlines()
+    offset = metadata_end(source)
+    lines, fence, start = [None] * offset, None, None
+    for n, line in enumerate(source[offset:], offset + 1):
         marker = FENCE.match(line)
         if fence:
             lines.append(None)
@@ -140,8 +155,10 @@ def sections(text):
 
 def handoffs(text):
     """Yield every "Resume here" section with its subheadings."""
-    lines, found = text.splitlines(), None
-    for n, line in enumerate(without_code(text)[0], 1):
+    lines, _ = without_code(text)
+    lines = [line or "" for line in lines]
+    found = None
+    for n, line in enumerate(lines, 1):
         heading = HEADING.match(line or "")
         if not heading:
             continue
@@ -159,25 +176,27 @@ def fields(text):
     """Read simple metadata, including short lists, without evaluating YAML."""
     head = text.splitlines()
     meta, last = {}, None
-    if head and head[0].strip() == "---":
-        for line in head[1:]:
-            if line.strip() == "---":
-                break
-            item = re.match(r"^\s*-\s+(.+)$", line)
-            if item and last:
-                meta[last] = (meta[last] + " " + item[1].strip().strip("\"'")).strip()
-                continue
-            key, sep, value = line.partition(":")
-            last = None
-            if sep and key in {"title", "summary", "aliases", "keywords", "tags", "review_on"}:
-                if key == "review_on":
-                    value = re.sub(r"\s+#.*$", "", value)
-                meta[key] = value.strip().strip("\"'")
-                last = key
+    end = metadata_end(head)
+    if not end:
+        return meta
+    for line in head[1:end - 1]:
+        item = re.match(r"^\s*-\s+(.+)$", line)
+        if item and last:
+            meta[last] = (meta[last] + " " + item[1].strip().strip("\"'")).strip()
+            continue
+        key, sep, value = line.partition(":")
+        last = None
+        if sep and key in {"title", "summary", "aliases", "keywords", "tags", "review_on", "for_date"}:
+            if key in ("review_on", "for_date"):
+                value = re.sub(r"\s+#.*$", "", value)
+            meta[key] = value.strip().strip("\"'")
+            last = key
     return meta
 
 
 def source_kind(path):
+    if path.casefold().startswith("wiki/inbox/"):
+        return "inbox"
     if path.startswith("raw/"):
         return "raw"
     if path.startswith("wiki/sources/") or path == "wiki/log.md":
@@ -196,10 +215,26 @@ def terms(query):
     return words
 
 
+def id_patterns(words):
+    return [re.compile(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])", re.I)
+            for w in words if "-" in w]
+
+
+def contains_ids(patterns, parts):
+    return all(any(pattern.search(part) for part in parts) for pattern in patterns)
+
+
 def rank(rows, words, limit, match):
     """Order rows with BM25. Search terms are literal words, never raw FTS syntax."""
     if match == "any":
         words = [w for w in words if w not in STOPWORDS] or words
+    # FTS splits hyphens and stems tokens. Both full and partial matches must
+    # contain every requested ID literally, including its boundaries.
+    required = id_patterns(words)
+    if required:
+        rows = [row for row in rows if contains_ids(required, row[:5])]
+    if not rows:
+        return []
     quoted = ['"' + w + '"' for w in words]
     with closing(sqlite3.connect(":memory:")) as db:
         db.execute("PRAGMA temp_store=MEMORY")
@@ -231,7 +266,8 @@ def search(files, query, scope="pages", limit=5, match="all"):
     for path, text in sorted(files.items()):
         if not is_page(path) or not path.startswith(("wiki/", "raw/")):
             continue
-        if scope != "all" and scope != source_kind(path):
+        kind = source_kind(path)
+        if kind != scope and (scope != "all" or kind == "inbox"):
             continue
         meta = fields(text)
         tags = " ".join(meta.get(k, "") for k in ("aliases", "keywords", "tags"))
@@ -240,24 +276,123 @@ def search(files, query, scope="pages", limit=5, match="all"):
             heading = " / ".join(t for _, t in trail if t != title)
             rows.append((title, tags, heading, meta.get("summary", ""),
                          LINK.sub(r"\1", body), path, line))
-    return rank(rows, terms(query), limit, match)
+    hits = rank(rows, terms(query), limit, match)
+    if scope == "inbox":
+        for hit in hits:
+            hit["unapproved"] = True
+    return hits
+
+
+def question_links(text):
+    """Read linked questions and the first two columns of a Start here table."""
+    for line in without_code(text)[0]:
+        if not line:
+            continue
+        if line.lstrip().startswith("|"):
+            cells = line.strip().strip("|").split("|")
+            if len(cells) >= 2 and cells[0].strip().endswith("?"):
+                link = LINK.search(cells[1])
+                if link:
+                    yield cells[0].strip(), link[2]
+        else:
+            for label, uri in LINK.findall(line):
+                if label.strip().endswith("?"):
+                    yield label, uri
+
+
+def route(files, query, today):
+    """Follow a unique, exact local question link. Never open a path from a query."""
+    key = plain(query).rstrip("?").strip()
+    targets = set()
+    for index in NAVIGATION:
+        for question, uri in question_links(files.get(index, "")):
+            if plain(question).rstrip("?").strip() != key:
+                continue
+            try:
+                target, anchor = local_target(index, uri)
+            except ValueError:
+                continue
+            if target == "wiki/work-todos":
+                target += "/" + today[:7] + ".md"
+            if target and (target == "AGENTS.md" or target.startswith("wiki/")):
+                if is_page(target) and target not in NAVIGATION and source_kind(target) == "pages":
+                    targets.add((target, anchor))
+    if len(targets) != 1:
+        return None
+    path, anchor = targets.pop()
+    if path not in files:
+        return dict(path=path, title="Missing linked page", section="", routed=True,
+                    text="No record at the expected path. Check the index and the date.")
+    meta = fields(files[path])
+    for line, trail, body in sections(files[path]):
+        if not body:
+            continue
+        if anchor and (not trail or plain(trail[-1][1]).replace(" ", "-") != anchor):
+            continue
+        title = meta.get("title") or (trail[0][1] if trail else Path(path).stem)
+        heading = " / ".join(t for _, t in trail if t != title)
+        excerpt = " ".join(LINK.sub(r"\1", body).split())
+        return dict(path=path, line=line, title=title, section=heading, routed=True,
+                    text=excerpt[:480] + (" …" if len(excerpt) > 480 else ""))
+    return None
+
+
+def priority_status(text, today):
+    """A page's intended date is separate from its edit or verification date."""
+    value = fields(text).get("for_date", "")
+    if not value:
+        return "undated"
+    try:
+        day = date.fromisoformat(value).isoformat()
+    except ValueError:
+        return "invalid date"
+    return "today" if day == today else ("future" if day > today else "past") + " " + day
+
+
+def details(row):
+    return " · ".join(label + " " + row[key] for key, label in (
+        ("decided_by", "Decided by"), ("why", "Reason"), ("alternatives", "Alternatives")
+    ) if row.get(key))
 
 
 def find(files, query, scope="pages", limit=5, root=None):
-    """Current decisions first, then pages. Accept any word only if no section has them all."""
+    """Try a question link, then dated decisions and sections within one result limit."""
     today, ledger = date.today().isoformat(), []
-    if scope in ("pages", "all") and LEDGER in files:
-        try:
-            ledger = [(r["subject"], r["id"], r["key"], r["state"],
-                       f"{r['id']} ({r['state']}) {r['text']}", LEDGER, 1)
-                      for r in recall(files, today, today, root)]
-        except ValueError as exc:
-            print("Decisions were not searched. " + str(exc), file=sys.stderr)
-    for match in ("all", "any"):
-        rows = rank(ledger, terms(query), 2, match) + search(files, query, scope, limit, match)
-        if rows:
-            return [dict(r, partial=True) for r in rows] if match == "any" else rows
-    return []
+    words = terms(query)
+    current = scope in ("pages", "all")
+    direct = route(files, query, today) if current and not id_patterns(words) else None
+    if direct:
+        hits = [direct]
+    else:
+        if current and LEDGER in files:
+            try:
+                for r in recall(files, today, today, root):
+                    if r["state"] == "expired":
+                        continue
+                    status = r["state"] + (", review due" if r.get("review_due") else "")
+                    body = f"{r['id']} ({status}) {r['text']}"
+                    if details(r):
+                        body += " · " + details(r)
+                    ledger.append((r["subject"], r["id"], r["key"], status, body, LEDGER, 1))
+            except ValueError as exc:
+                print("Decisions were not searched. " + str(exc), file=sys.stderr)
+        for match in ("all", "any"):
+            pages = search(files, query, scope, limit, match)
+            # Reserve room for a page when the caller asks for multiple hits.
+            decisions_limit = min(2, limit - 1 if pages and limit > 1 else limit)
+            hits = (rank(ledger, words, decisions_limit, match) + pages)[:limit]
+            if hits:
+                if match == "any":
+                    for hit in hits:
+                        hit["partial"] = True
+                break
+    for hit in hits:
+        if hit["path"] == "wiki/now.md" and "wiki/now.md" in files:
+            status = priority_status(files[hit["path"]], today)
+            hit["priority_status"] = status
+            if hit.get("routed") and status != "today":
+                hit["text"] = f"Priorities for {today} are unverified. Check the dated task records."
+    return hits
 
 
 def decisions(files, root=None):
@@ -285,19 +420,27 @@ def decisions(files, root=None):
         for key in OPTIONAL:
             if item.get(key) in (None, ""):
                 item.pop(key, None)
+            elif not isinstance(item[key], str) or "\n" in item[key] or "\r" in item[key]:
+                raise ValueError(f"Use one line of text for {key} in {uid}")
         if uid in by_id:
             raise ValueError("Duplicate decision ID " + uid)
         if item["state"] not in {"confirmed", "proposed", "disputed"}:
             raise ValueError(f"Unknown state for {uid}: use confirmed, proposed or disputed")
-        if not exists(files, root, posixpath.normpath(item["source"]), folder=False):
+        source = posixpath.normpath(item["source"])
+        if source_kind(source) == "inbox":
+            raise ValueError(f"Unapproved inbox source for {uid}. Cite the original evidence.")
+        if not exists(files, root, source, folder=False):
             raise ValueError(f"Missing source for {uid}: {item['source']}")
         for key in ("valid_at", "recorded_at", "invalid_at", "review_on"):
             if key not in item:
                 continue
             try:
-                item[key] = date.fromisoformat(item[key]).isoformat()
+                if date.fromisoformat(item[key]).isoformat() != item[key]:
+                    raise ValueError("Nonstandard date")
             except (TypeError, ValueError) as exc:
                 raise ValueError(f"Use YYYY-MM-DD for {key} in {uid}") from exc
+        if "invalid_at" in item and item["invalid_at"] <= item["valid_at"]:
+            raise ValueError(f"invalid_at must be later than valid_at in {uid}")
         if "supersedes" in item:
             previous = item["supersedes"]
             old = by_id.get(previous) if isinstance(previous, str) else None
@@ -340,30 +483,65 @@ def recall(files, as_of, known, root=None):
 
 
 def about(rows, query):
-    """Keep decisions whose ID, subject, key or text contain every word."""
+    """Search the original decision and its rationale, preserving any exact IDs."""
     if not query:
         return rows
     words = {w for w in WORD.findall(query.casefold()) if w not in STOPWORDS}
     if not words:
         raise ValueError("Use a more specific word with --about.")
-    return [r for r in rows if words <= set(WORD.findall(
-        " ".join((r["id"], r["subject"], r["key"], r["text"])).casefold()))]
+    ids = id_patterns(terms(query))
+    found = []
+    for r in rows:
+        parts = (r["id"], r["subject"], r["key"], r["text"], details(r))
+        if contains_ids(ids, parts) and words <= set(WORD.findall(" ".join(parts).casefold())):
+            found.append(r)
+    return found
+
+
+def markdown_decisions(rows):
+    """Render a dated view for wiki/decisions.md. The ledger owns the history."""
+    def literal(value):
+        return re.sub(r"([\\\x60*_{}\[\]()<>#!|~&])", r"\\\1", " ".join(value.split()))
+
+    lines = ["# Decisions"]
+    if not rows:
+        lines.extend(["", "No matching records."])
+    for row in sorted(rows, key=lambda r: r["recorded_at"], reverse=True):
+        status = row["state"] + (", review due" if row.get("review_due") else "")
+        lines.extend(["", "## " + literal(row["id"]) + " · " + literal(row["subject"]),
+                      "", f"**{status}** · " + literal(row["text"]), "",
+                      f"- Effective {row['valid_at']} · recorded {row['recorded_at']}"])
+        for key, label in (("decided_by", "Decided by"), ("why", "Reason"),
+                           ("alternatives", "Alternatives"), ("supersedes", "Replaces"),
+                           ("invalid_at", "Stops applying"), ("review_on", "Review on")):
+            if row.get(key):
+                lines.append(f"- **{label}** " + literal(row[key]))
+        lines.append("- [Source](../" + quote(posixpath.normpath(row["source"])) + ")")
+    lines.extend(["", "[Full decision history](decisions.json)"])
+    return "\n".join(lines)
+
+
+def local_target(path, uri):
+    """Resolve a Markdown link relative to its page without accessing the network."""
+    uri = uri.strip()
+    uri = uri[1:].split(">")[0] if uri.startswith("<") else re.sub(r"\s+[\"'].*$", "", uri)
+    ref = urlsplit(uri)
+    if ref.scheme or ref.netloc or not ref.path:
+        return None, ""
+    target = posixpath.normpath(posixpath.join(posixpath.dirname(path), unquote(ref.path)))
+    return target, unquote(ref.fragment).casefold()
 
 
 def links(path, text):
     """Yield the line and wiki path of each local link on a page."""
     for line, _, body in sections(text):
         for _, uri in LINK.findall(body):
-            uri = uri.strip()
-            uri = uri[1:].split(">")[0] if uri.startswith("<") else re.sub(r"\s+[\"'].*$", "", uri)
             try:
-                ref = urlsplit(uri)
+                target, _ = local_target(path, uri)
             except ValueError:
-                yield line, uri
-                continue
-            if ref.scheme or ref.netloc or not ref.path:
-                continue
-            yield line, posixpath.normpath(posixpath.join(posixpath.dirname(path), unquote(ref.path)))
+                target = uri
+            if target:
+                yield line, target
 
 
 def check(files, root=None, skipped=()):
@@ -396,6 +574,10 @@ def health(files, root=None, limit=5000, today=None, skipped=()):
         size, target = len(text) // 4, 1500 if path in START_PAGES else limit
         if size > target and source_kind(path) == "pages":
             issues.append(dict(path=path, text=f"About {size:,} tokens. Aim for {target:,} or fewer"))
+        if path == "wiki/now.md" and fields(text).get("for_date"):
+            status = priority_status(text, today)
+            if status != "today":
+                issues.append(dict(path=path, text="Check priority date (" + status + ")"))
         due = fields(text).get("review_on", "")
         if due:
             try:
@@ -403,7 +585,7 @@ def health(files, root=None, limit=5000, today=None, skipped=()):
                     issues.append(dict(path=path, text="Review was due " + due))
             except ValueError:
                 issues.append(dict(path=path, text="Use YYYY-MM-DD for review_on"))
-        if path.startswith("wiki/inbox/"):
+        if source_kind(path) == "inbox":
             if path != "wiki/inbox/README.md":
                 issues.append(dict(path=path, text="Note in the inbox"))
         elif (path.startswith("wiki/") and source_kind(path) == "pages"
@@ -421,7 +603,7 @@ def health(files, root=None, limit=5000, today=None, skipped=()):
 
 def snapshot(root):
     """Fingerprint every file, including PDFs and other originals."""
-    return {rel: hashlib.sha256(path.read_bytes()).hexdigest() for rel, path in walk(root)}
+    return {rel: hashlib.sha256(path.read_bytes()).hexdigest() for rel, path in walk(root, all_files=True)}
 
 
 def changes(before, after):
@@ -438,6 +620,7 @@ def changes(before, after):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version="Alex Wiki " + VERSION)
     commands = parser.add_subparsers(dest="command", required=True)
     for name, desc in (("search", "Search Markdown sections"),
                        ("resume", "Read project handoffs"),
@@ -447,12 +630,15 @@ def main(argv=None):
                        ("changes", "Compare two snapshots")):
         cmd = commands.add_parser(name, help=desc)
         cmd.add_argument("root", type=Path, help="A single folder containing wiki/")
-        cmd.add_argument("--json", action="store_true", help="Return a JSON array")
+        output = cmd.add_mutually_exclusive_group()
+        output.add_argument("--json", action="store_true", help="Return a JSON array")
         if name == "search":
             cmd.add_argument("query")
-            cmd.add_argument("--scope", choices=("pages", "notes", "raw", "all"), default="pages")
+            cmd.add_argument("--scope", choices=("pages", "notes", "raw", "all", "inbox"), default="pages")
             cmd.add_argument("--limit", type=int, default=5)
         if name == "recall":
+            output.add_argument("--markdown", action="store_true",
+                                help="Print a decision view with links relative to wiki/")
             cmd.add_argument("--as-of", type=date.fromisoformat, default=date.today())
             cmd.add_argument("--known", type=date.fromisoformat)
             cmd.add_argument("--about", default="", help="Only decisions containing these words")
@@ -488,6 +674,8 @@ def main(argv=None):
         parser.error(str(exc))
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
+    elif args.command == "recall" and args.markdown:
+        print(markdown_decisions(rows))
     elif not rows:
         print({"check": "All checked links and records passed.",
                "health": "Nothing needs review.",
@@ -500,9 +688,15 @@ def main(argv=None):
                 due = ", review due" if row.get("review_due") else ""
                 print(f"{row['id']} [{row['state']}{due}] {row['text']}\n"
                       f"  Effective {row['valid_at']} · recorded {row['recorded_at']} · {row['source']}")
+                if details(row):
+                    print("  " + details(row))
             else:
                 location = row["path"] + (f":{row['line']}" if "line" in row else "")
                 label = " / ".join(row[k] for k in ("title", "section") if row.get(k))
+                label += " (linked answer)" if row.get("routed") else ""
+                label += " (unapproved suggestion)" if row.get("unapproved") else ""
+                if row.get("priority_status"):
+                    label += " (priorities, " + row["priority_status"] + ")"
                 label += " (partial match)" if row.get("partial") else ""
                 print(location + ("  " + label if label else "") + "\n  " + row["text"])
     return int(args.command == "check" and bool(rows))

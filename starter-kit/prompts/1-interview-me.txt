@@ -2,16 +2,16 @@ Help me set up my private wiki, so any AI agent can learn who I am and how to he
 
 The wiki folder is: [FOLDER LOCATION, OR ATTACH THE FILES]
 
-Read AGENTS.md and the pages in wiki/ first. If you cannot open them, tell me and stop.
+Read AGENTS.md, wiki/start-here.md, wiki/about-me.md, wiki/now.md and wiki/preferences.md first. If a required file is missing, name it. Ask only for missing information.
 
-If I have a CV, a bio, custom instructions, notes or a memory export from another assistant, ask me for it. Use it to draft answers for me to check, then ask only about what is missing. Do not keep a copy in the wiki unless I ask.
+Offer to work from a short bio or notes I choose to share. Ask for a version with sensitive details removed. Use it to draft answers for me to check. Do not save a copy unless I approve and the wiki rules permit it.
 
 Interview me. Ask up to five short questions at a time and wait for my answer. I can skip anything or stop at any point. A later session can continue from the pages already filled in.
 
 Start with these three. They are enough for a first session:
 1. Who I am: name, roles, where I work, who I report to and my time zone.
 2. What matters this week, what I am waiting for and what is waiting for me.
-3. How I like work done: length, tone, documents and meetings. What must agents never do without asking? Ask for five to eight short messages I was happy with.
+3. How I like work done: length, tone, documents and meetings. What must agents never do without asking? Invite me to share one or two anonymized examples later.
 
 Then, as time allows:
 4. What I want to achieve this year and in the next three, and which goal wins when they compete.
@@ -25,7 +25,9 @@ Then, as time allows:
 
 After each group, show me what you will write and on which page. Save it once I say yes. When you first save a page, remove its example rows and the instructions in italics. Leave the _template.md files alone. Use my words, and take names and private details out of the sample messages. Write "unknown" for gaps and put the important ones in wiki/questions.md. Keep a short dated summary of my answers in wiki/sources/, so every fact has a source.
 
-Put my name at the top of AGENTS.md. Do not ask for or save passwords, ID or account numbers, or other people's private details.
+Give Now a for_date in YYYY-MM-DD for the day it applies in my time zone. Put the current ranking there. Put open commitments, owners, due dates and stable IDs on the monthly task page. Link to them from Now. Label unconfirmed information as draft.
+
+Put my name at the top of AGENTS.md once I approve. Do not ask for or save passwords, ID or account numbers, or other people's private details.
 
 Before you finish, check that every link opens. Then tell me the three most useful things still missing.
 

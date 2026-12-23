@@ -1,12 +1,12 @@
 # Alex Wiki starter kit
 
-One folder that tells any AI agent who you are, how you work and where you left off.
+**v1.0.0** · For a fictional trial, skip to [Practice](#practice-with-a-fictional-project). For your own wiki, start with the blank folder below. Keep the prompts and tools in this kit.
 
 ## Set up your own
 
-1. Copy `my-wiki` to a private place on your computer. Rename it if you like.
+1. Copy only `my-wiki` to a new private folder outside the starter kit and public repository. Rename it if you like.
 2. Open that folder in an agent that can edit files. Paste [the interview prompt](prompts/1-interview-me.txt). The first three questions are enough to start, and you can finish another day.
-3. Open a new chat and paste [the new agent prompt](prompts/2-new-agent.txt). Check its summary of you, then ask it the [ten test questions](test-your-agent.md).
+3. Open a new chat and paste [the new agent prompt](prompts/2-new-agent.txt). Ask it one question with an answer you can verify. For a first introduction, ask it to summarize who you are, how you work and what matters today with evidence dates. Use the [ten test questions](test-your-agent.md) before granting more access.
 
 After that, paste [the end of session prompt](prompts/3-end-of-session.txt) when a chat produced something worth keeping, and [the weekly review prompt](prompts/4-weekly-review.txt) once a week.
 
@@ -52,4 +52,4 @@ Give a different session access only to the resulting wiki folder, including its
 | Was printing approved? | Approval remains unknown. A reply put the request on the March 12 agenda. |
 | What commitment survived the correction? | Sam Rivera still owes the materials list by March 10. The same task ID appears in both snapshots. |
 
-When you are done, add your real projects to `my-wiki`, one page each in `wiki/concepts/`. Add one source at a time and check its effect on older answers. A [sample review plan](02-after/wiki/Automations/review.md) shows how you could later group changes for review.
+When you are done, return to [Set up your own](#set-up-your-own). Add real projects only in your private folder, one page each in `wiki/concepts/`. Add one source at a time and check its effect on older answers. A [sample review plan](02-after/wiki/Automations/review.md) shows how you could later group changes for review.

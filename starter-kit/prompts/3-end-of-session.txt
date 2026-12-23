@@ -1,13 +1,9 @@
-Before we finish, prepare a wiki update from this session.
+Review this session for changes worth keeping in my private wiki at [folder location, or attach the files]. Read AGENTS.md first.
 
-The wiki folder is: [FOLDER LOCATION, OR ATTACH THE FILES]
+Capture open commitments even if due soon. Include decisions and their reasons, corrections, preferences and project changes that another session will need. Leave out routine work and anything on the “Never store” list. If nothing changed, stop.
 
-Read AGENTS.md if you have not already.
+Group suggestions by task ID, decision ID or owning page. For each, show the exact edit, dated evidence, owner, due date if known and what is still uncertain. Wait for my approval.
 
-List only what a future agent will need: decisions and the reason for each, corrections I made to your work, commitments with an owner and due date, preferences I stated, lasting facts about people, and what changed in my priorities or projects. Leave out routine steps and anything on the "Never store" list in AGENTS.md.
+After approval, reopen each authorized page, merge by ID, preserve existing closures, and update only the relevant records. Keep one dated ranking on Now and link to the monthly task status. Refresh “Resume here” and the log when needed. Reopen saved pages to verify.
 
-For each item give the page it belongs on, the exact change, the evidence and its date, and whether it is confirmed, proposed or unknown. If nothing is worth saving, say so.
-
-Show me the list and wait. After I approve, reopen each page, make the change, update Now, "Resume here" and the log where they apply, then reopen the pages to check your edits.
-
-If you cannot save files, return the approved list as text I can give to an agent that can.
+For changes outside your permission, return the suggestion in chat. If I allowed inbox notes, leave one grouped note and tell me where it is. An inbox note is still a proposal.
